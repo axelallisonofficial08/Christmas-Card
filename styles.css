@@ -958,7 +958,16 @@ body {
 /* Mobile Tightening */
 @media (max-width: 480px) {
   .stage {
-    padding: 58px 10px 98px;
+    padding: 66px 12px 104px;
+    height: 100dvh;
+  }
+
+  .book-wrapper {
+    height: min(calc(100dvh - 180px), 560px);
+  }
+
+  .page-cover {
+    padding: 28px 20px 28px;
   }
 
   .song-select {
