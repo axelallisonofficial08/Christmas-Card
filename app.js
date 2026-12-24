@@ -59,7 +59,6 @@
   const prevBtn = document.getElementById('prevBtn');
   const nextBtn = document.getElementById('nextBtn');
   const openBtn = document.getElementById('openBtn');
-  const homeBtn = document.getElementById('homeBtn');
   const dots = Array.from(document.querySelectorAll('.dot'));
 
   const maxPage = sheets.length - 1;
@@ -257,7 +256,6 @@
   prevBtn.addEventListener('click', () => goToPage(current - 1));
   nextBtn.addEventListener('click', () => goToPage(current + 1));
   openBtn.addEventListener('click', () => goToPage(1));
-  homeBtn.addEventListener('click', () => goToPage(0));
   dots.forEach((d) => d.addEventListener('click', () => goToPage(Number(d.dataset.target))));
 
   window.addEventListener('keydown', (e) => {
@@ -270,52 +268,7 @@
   updateNavUI();
 
   /* =========================================================
-     3. COPY GREETING TO CLIPBOARD
-  ========================================================= */
-  const copyBtn = document.getElementById('copyBtn');
-  const toast = document.getElementById('toast');
-  let toastTimer = null;
-
-  function showToast(message) {
-    toast.textContent = message;
-    toast.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
-  }
-
-  async function copyText(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      try {
-        await navigator.clipboard.writeText(text);
-        return true;
-      } catch {
-        // Fallback below
-      }
-    }
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    let ok = false;
-    try {
-      ok = document.execCommand('copy');
-    } finally {
-      document.body.removeChild(ta);
-    }
-    return ok;
-  }
-
-  copyBtn.addEventListener('click', async () => {
-    const text = `Selamat Malam Natal 2026!\n\n"Sebab seorang anak telah lahir untuk kita, seorang putera telah diberikan untuk kita... dan namanya disebutkan orang: Penasihat Ajaib, Allah yang Perkasa, Bapa yang Kekal, Raja Damai."\n— Yesaya 9:5\n\nFrom Axel and Family`;
-    const ok = await copyText(text);
-    showToast(ok ? 'Ucapan berhasil disalin!' : 'Gagal menyalin ucapan');
-  });
-
-  /* =========================================================
-     4. WEB AUDIO API POLYPHONIC CELESTA MUSIC BOX
+     3. WEB AUDIO API POLYPHONIC CELESTA MUSIC BOX
   ========================================================= */
   const musicDrawer = document.getElementById('musicDrawer');
   const musicToggleTab = document.getElementById('musicToggleTab');
