@@ -270,10 +270,8 @@
   updateNavUI();
 
   /* =========================================================
-     3. LIVE PERSONALIZATION, URL PARAMS & COPY TO CLIPBOARD
+     3. COPY GREETING TO CLIPBOARD
   ========================================================= */
-  const inputRecipient = document.getElementById('inputRecipient');
-  const inputSender = document.getElementById('inputSender');
   const copyBtn = document.getElementById('copyBtn');
   const toast = document.getElementById('toast');
   let toastTimer = null;
@@ -284,26 +282,6 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
   }
-
-  function syncNames() {
-    const rec = inputRecipient.value.trim() || 'Sahabat Tercinta';
-    const snd = inputSender.value.trim() || 'Keluarga Kami';
-    document.querySelectorAll('.recipient-display').forEach((el) => {
-      el.textContent = rec;
-    });
-    document.querySelectorAll('.sender-display').forEach((el) => {
-      el.textContent = snd;
-    });
-  }
-
-  // Optional shareable URL query support: ?to=Budi&from=Andi
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('to')) inputRecipient.value = params.get('to').slice(0, 32);
-  if (params.get('from')) inputSender.value = params.get('from').slice(0, 32);
-  syncNames();
-
-  inputRecipient.addEventListener('input', syncNames);
-  inputSender.addEventListener('input', syncNames);
 
   async function copyText(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -331,9 +309,7 @@
   }
 
   copyBtn.addEventListener('click', async () => {
-    const rec = inputRecipient.value.trim() || 'Sahabat Tercinta';
-    const snd = inputSender.value.trim() || 'Keluarga Kami';
-    const text = `Selamat Malam Natal 2026 untuk ${rec}!\nSemoga bintang Malam Natal membawa harapan baru, kesehatan, dan kebahagiaan untukmu di tahun yang akan datang.\n\nSalam hangat dari ${snd}.`;
+    const text = `Selamat Malam Natal 2026!\n\n"Sebab seorang anak telah lahir untuk kita, seorang putera telah diberikan untuk kita... dan namanya disebutkan orang: Penasihat Ajaib, Allah yang Perkasa, Bapa yang Kekal, Raja Damai."\n— Yesaya 9:5\n\nFrom Axel and Family`;
     const ok = await copyText(text);
     showToast(ok ? 'Ucapan berhasil disalin!' : 'Gagal menyalin ucapan');
   });

@@ -739,6 +739,46 @@ body {
   color: var(--leather);
 }
 
+.verse-card {
+  width: 100%;
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: rgba(232, 196, 104, 0.16);
+  border: 1px solid rgba(184, 138, 46, 0.48);
+  text-align: center;
+}
+
+.verse-text {
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(12.5px, 3.1vw, 13.5px);
+  font-style: italic;
+  line-height: 1.58;
+  color: var(--ink-dark);
+}
+
+.verse-ref {
+  margin: 7px 0 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--leather);
+}
+
+.signature-pill {
+  align-self: center;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(114, 21, 30, 0.08);
+  border: 1px solid rgba(114, 21, 30, 0.24);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--leather);
+  letter-spacing: 0.02em;
+}
+
 .btn-row {
   display: flex;
   gap: 8px;
