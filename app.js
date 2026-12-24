@@ -405,7 +405,7 @@
     pauseIcon.style.display = playing ? 'block' : 'none';
     musicBtn.classList.toggle('is-playing', playing);
     musicToggleTab.classList.toggle('is-playing', playing);
-    musicStatus.textContent = playing ? 'Sedang diputar' : 'Dijeda';
+    musicStatus.textContent = playing ? 'Playing' : 'Paused';
   }
 
   function startMusicOnce() {

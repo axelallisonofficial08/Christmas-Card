@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Selamat Malam Natal — Flip Book Interaktif</title>
+  <title>Merry Christmas Eve — Interactive Flip Book</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236e141c'/%3E%3Cpath d='M32 8 L38 26 L56 32 L38 38 L32 56 L26 38 L8 32 L26 26 Z' fill='%23e8c468'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23fff7d6'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
 
@@ -17,14 +17,14 @@
   <canvas id="snowCanvas" aria-hidden="true"></canvas>
 
   <!-- Collapsible Side Pop-Up Music Drawer -->
-  <aside id="musicDrawer" class="music-drawer ui-font" aria-label="Pemutar Musik Natal">
+  <aside id="musicDrawer" class="music-drawer ui-font" aria-label="Christmas Music Player">
     <button
       id="musicToggleTab"
       class="music-tab"
       type="button"
       aria-expanded="false"
       aria-controls="musicPanel"
-      aria-label="Buka atau Tutup Pemutar Musik"
+      aria-label="Open or close music player"
     >
       <svg class="music-note-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/>
@@ -33,12 +33,12 @@
 
     <div id="musicPanel" class="music-panel">
       <div class="music-panel-header">
-        <span class="music-panel-title">Musik Natal</span>
-        <button id="musicCloseBtn" class="music-close-btn" type="button" aria-label="Tutup panel musik">&times;</button>
+        <span class="music-panel-title">Christmas Music</span>
+        <button id="musicCloseBtn" class="music-close-btn" type="button" aria-label="Close music panel">&times;</button>
       </div>
 
       <div class="music-now-playing">
-        <button id="musicBtn" class="music-btn" type="button" aria-label="Putar atau Jeda Musik">
+        <button id="musicBtn" class="music-btn" type="button" aria-label="Play or pause music">
           <svg id="playIcon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px;">
             <path d="M8 5v14l11-7z"/>
           </svg>
@@ -48,11 +48,11 @@
         </button>
         <div class="music-meta">
           <div id="currentSongTitle" class="music-current-title">Silent Night</div>
-          <div id="musicStatus" class="music-status">Dijeda</div>
+          <div id="musicStatus" class="music-status">Paused</div>
         </div>
       </div>
 
-      <div class="track-list" role="radiogroup" aria-label="Pilih Lagu Natal">
+      <div class="track-list" role="radiogroup" aria-label="Choose a Christmas Song">
         <button class="track-item active" type="button" data-song="silent" data-label="Silent Night">
           <span class="track-dot" aria-hidden="true"></span>
           Silent Night
@@ -76,12 +76,12 @@
 
       <div class="book-pages">
 
-        <!-- SHEET 0: PAGE 1 — SAMPUL -->
+        <!-- SHEET 0: PAGE 1 — COVER -->
         <div class="sheet" data-sheet="0">
           <div class="sheet-face sheet-front">
             <div class="page-cover">
               <div class="cover-inner-border"></div>
-              <div class="cover-edition ui-font">EDISI MALAM NATAL &bull; 2026</div>
+              <div class="cover-edition ui-font">CHRISTMAS EVE EDITION &bull; 2026</div>
 
               <svg class="cover-emblem" viewBox="0 0 160 110" fill="none" aria-hidden="true">
                 <circle cx="80" cy="48" r="34" stroke="#e8c468" stroke-width="1.2" stroke-dasharray="4 4"/>
@@ -97,20 +97,20 @@
 
               <div class="cover-title-block">
                 <h1 class="cover-title">
-                  <span class="word-selamat">Selamat</span>
-                  <span class="word-natal">Malam Natal</span>
+                  <span class="word-selamat">Merry</span>
+                  <span class="word-natal">Christmas Eve</span>
                 </h1>
-                <p class="cover-subtitle">Kartu Ucapan Interaktif</p>
+                <p class="cover-subtitle">Interactive Greeting Card</p>
               </div>
 
-              <button id="openBtn" class="cover-btn ui-font" type="button">Buka Buku &rarr;</button>
+              <button id="openBtn" class="cover-btn ui-font" type="button">Open Book &rarr;</button>
             </div>
           </div>
 
           <!-- Inside Front Cover (Left page facing Page 2) -->
           <div class="sheet-face sheet-back">
             <div class="left-page-frame">
-              <div class="left-kicker ui-font">Malam Natal &bull; 2026</div>
+              <div class="left-kicker ui-font">Christmas Eve &bull; 2026</div>
               <svg class="left-ornament" viewBox="0 0 120 120" fill="none" aria-hidden="true">
                 <circle cx="60" cy="60" r="38" stroke="#1e634c" stroke-width="10" stroke-linecap="round"/>
                 <circle cx="60" cy="60" r="38" stroke="#e8c468" stroke-width="1.6" stroke-dasharray="5 9"/>
@@ -121,14 +121,14 @@
                 <path d="M52 22 L60 12 L68 22 L60 27 Z" fill="#e8c468"/>
                 <path d="M60 44 L64 56 L76 60 L64 64 L60 76 L56 64 L44 60 L56 56 Z" fill="#c99b35"/>
               </svg>
-              <p class="left-quote">“Semoga terang Natal menyinari setiap langkah dan menghangatkan setiap hati.”</p>
+              <p class="left-quote">“May the light of Christmas shine upon every step and warm every heart.”</p>
               <div class="left-divider"></div>
-              <p class="left-note ui-font">Halaman 1 dari 3 &mdash; Bukalah perlahan untuk membaca pesan hangat Natal ini.</p>
+              <p class="left-note ui-font">Page 1 of 3 &mdash; Turn slowly to read this warm Christmas message.</p>
             </div>
           </div>
         </div>
 
-        <!-- SHEET 1: PAGE 2 — MALAM PENUH DAMAI -->
+        <!-- SHEET 1: PAGE 2 — A PEACEFUL NIGHT -->
         <div class="sheet" data-sheet="1">
           <div class="sheet-face sheet-front">
             <div class="page-cream">
@@ -194,10 +194,10 @@
                 </svg>
               </div>
               <div class="text-area">
-                <span class="page-step ui-font">Bagian 01</span>
-                <h2 class="page-heading">Malam Penuh Damai</h2>
+                <span class="page-step ui-font">Part 01</span>
+                <h2 class="page-heading">A Peaceful Night</h2>
                 <p class="page-message">
-                  Di bawah cahaya pohon Natal yang hangat, semoga sukacita, kedamaian, dan kehangatan memenuhi rumahmu malam ini.
+                  Beneath the warm glow of the Christmas tree, may joy, peace, and warmth fill your home tonight.
                 </p>
               </div>
             </div>
@@ -206,7 +206,7 @@
           <!-- Left page facing Page 3 -->
           <div class="sheet-face sheet-back">
             <div class="left-page-frame">
-              <div class="left-kicker ui-font">Bintang Harapan</div>
+              <div class="left-kicker ui-font">Star of Hope</div>
               <svg class="left-ornament" viewBox="0 0 120 120" fill="none" aria-hidden="true">
                 <line x1="20" y1="60" x2="100" y2="60" stroke="#e8c468" stroke-width="1" stroke-dasharray="3 4"/>
                 <line x1="60" y1="18" x2="60" y2="102" stroke="#e8c468" stroke-width="1" stroke-dasharray="3 4"/>
@@ -217,14 +217,14 @@
                 <circle cx="30" cy="90" r="2" fill="#c99b35"/>
                 <circle cx="92" cy="88" r="2.5" fill="#c99b35"/>
               </svg>
-              <p class="left-quote">“Di malam yang tenang, setiap doa kecil berubah menjadi harapan yang besar.”</p>
+              <p class="left-quote">“On this quiet night, every small prayer grows into a bright hope.”</p>
               <div class="left-divider"></div>
-              <p class="left-note ui-font">Halaman 2 dari 3 &mdash; Semoga tahun baru dipenuhi kesehatan dan kebahagiaan.</p>
+              <p class="left-note ui-font">Page 2 of 3 &mdash; Wishing you good health and happiness in the year ahead.</p>
             </div>
           </div>
         </div>
 
-        <!-- SHEET 2: PAGE 3 — HARAPAN & SUKACITA -->
+        <!-- SHEET 2: PAGE 3 — HOPE & JOY -->
         <div class="sheet" data-sheet="2">
           <div class="sheet-face sheet-front">
             <div class="page-cream">
@@ -289,10 +289,10 @@
                 </svg>
               </div>
               <div class="text-area">
-                <span class="page-step ui-font">Bagian 02</span>
-                <h2 class="page-heading">Harapan &amp; Sukacita</h2>
+                <span class="page-step ui-font">Part 02</span>
+                <h2 class="page-heading">Hope &amp; Joy</h2>
                 <p class="page-message">
-                  Semoga bintang Malam Natal membawa harapan baru, kesehatan, dan kebahagiaan untukmu di tahun yang akan datang.
+                  May the Christmas Eve star bring new hope, good health, and lasting happiness to you in the coming year.
                 </p>
               </div>
             </div>
@@ -301,24 +301,24 @@
           <!-- Left page facing Page 4 -->
           <div class="sheet-face sheet-back">
             <div class="left-page-frame">
-              <div class="left-kicker ui-font">Kirim Salam Hangat</div>
+              <div class="left-kicker ui-font">Warm Wishes</div>
               <svg class="left-ornament" viewBox="0 0 120 90" fill="none" aria-hidden="true">
                 <rect x="16" y="22" width="88" height="54" rx="8" fill="#72151e" stroke="#e8c468" stroke-width="2"/>
                 <path d="M18 24 L60 54 L102 24" stroke="#e8c468" stroke-width="2" fill="none"/>
                 <circle cx="60" cy="52" r="9" fill="#e8c468"/>
                 <circle cx="60" cy="52" r="5" fill="#72151e"/>
               </svg>
-              <p class="left-quote">“Hadiah terindah di Malam Natal adalah doa dan cinta yang tulus.”</p>
+              <p class="left-quote">“The greatest gift of Christmas Eve is love and a heartfelt prayer.”</p>
               <div class="left-divider"></div>
               <div class="left-badge ui-font">
                 <strong>From Axel and Family</strong>
               </div>
-              <p class="left-note ui-font">Selamat Malam Natal &amp; Tahun Baru penuh damai dan sukacita.</p>
+              <p class="left-note ui-font">Wishing you a Merry Christmas Eve &amp; a peaceful, joyful New Year.</p>
             </div>
           </div>
         </div>
 
-        <!-- SHEET 3: PAGE 4 — PERSONALISASI & SALIN UCAPAN -->
+        <!-- SHEET 3: PAGE 4 — ISAIAH 9:6 (KJV) & SIGNATURE -->
         <div class="sheet" data-sheet="3">
           <div class="sheet-face sheet-front">
             <div class="page-cream">
@@ -357,13 +357,13 @@
                 </svg>
               </div>
               <div class="text-area ui-font">
-                <h2 class="page-heading" style="font-family: 'Playfair Display', Georgia, serif;">Salam Hangat</h2>
+                <h2 class="page-heading" style="font-family: 'Playfair Display', Georgia, serif;">Warmest Wishes</h2>
                 <div class="form-wrap">
                   <div class="verse-card">
                     <p class="verse-text">
-                      “Sebab seorang anak telah lahir untuk kita, seorang putera telah diberikan untuk kita... dan namanya disebutkan orang: Penasihat Ajaib, Allah yang Perkasa, Bapa yang Kekal, Raja Damai.”
+                      “For unto us a child is born, unto us a son is given: and the government shall be upon his shoulder: and his name shall be called Wonderful, Counsellor, The mighty God, The everlasting Father, The Prince of Peace.”
                     </p>
-                    <p class="verse-ref ui-font">&mdash; Yesaya 9:5</p>
+                    <p class="verse-ref ui-font">&mdash; Isaiah 9:6 (KJV)</p>
                   </div>
                   <div class="signature-pill">From Axel and Family</div>
                 </div>
@@ -379,19 +379,19 @@
 
   <!-- Bottom Navigation Bar -->
   <div class="nav-wrap ui-font">
-    <div class="nav-hint">Geser atau ketuk sisi kiri/kanan halaman</div>
-    <nav class="nav-bar" aria-label="Navigasi Halaman">
-      <button id="prevBtn" class="nav-btn nav-prev" type="button">&larr; Sebelumnya</button>
+    <div class="nav-hint">Swipe or tap the left/right side of the page</div>
+    <nav class="nav-bar" aria-label="Page Navigation">
+      <button id="prevBtn" class="nav-btn nav-prev" type="button">&larr; Previous</button>
       <div class="dots">
-        <button class="dot active" data-target="0" type="button" aria-label="Halaman 1: Sampul"></button>
-        <button class="dot" data-target="1" type="button" aria-label="Halaman 2: Malam Penuh Damai"></button>
-        <button class="dot" data-target="2" type="button" aria-label="Halaman 3: Harapan &amp; Sukacita"></button>
-        <button class="dot" data-target="3" type="button" aria-label="Halaman 4: Salam Hangat"></button>
+        <button class="dot active" data-target="0" type="button" aria-label="Page 1: Cover"></button>
+        <button class="dot" data-target="1" type="button" aria-label="Page 2: A Peaceful Night"></button>
+        <button class="dot" data-target="2" type="button" aria-label="Page 3: Hope &amp; Joy"></button>
+        <button class="dot" data-target="3" type="button" aria-label="Page 4: Warmest Wishes"></button>
       </div>
-      <button id="nextBtn" class="nav-btn nav-next" type="button">Berikutnya &rarr;</button>
+      <button id="nextBtn" class="nav-btn nav-next" type="button">Next &rarr;</button>
     </nav>
   </div>
 
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
