@@ -68,6 +68,15 @@
   // Each sheet i has angle: 0deg (unturned on right) or -180deg (turned to left)
   const sheetAngles = sheets.map(() => 0);
 
+  // Enforce canonical resting angles for every sheet except an actively turning one.
+  // Prevents rapid swipes/taps from stranding a sheet at a mid-flip angle.
+  function settleAngles(pageIdx, exceptIdx = -1) {
+    for (let i = 0; i < sheets.length; i++) {
+      if (i === exceptIdx) continue;
+      sheetAngles[i] = i < pageIdx ? -180 : 0;
+    }
+  }
+
   function applyTransforms(activeFlipIdx = -1) {
     sheets.forEach((sheet, i) => {
       const angle = sheetAngles[i];
@@ -93,12 +102,20 @@
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   }
 
-  function animateSheet(sheetIdx, targetAngle, duration = 520, onDone) {
-    if (animId) cancelAnimationFrame(animId);
+  function stopAnimationAndSettle(exceptIdx = -1) {
+    if (animId) {
+      cancelAnimationFrame(animId);
+      animId = null;
+    }
+    settleAngles(current, exceptIdx);
+  }
+
+  function animateSheet(sheetIdx, targetAngle, duration = 480, onDone) {
+    stopAnimationAndSettle(sheetIdx);
     const startAngle = sheetAngles[sheetIdx];
     const delta = targetAngle - startAngle;
     if (reducedMotion || Math.abs(delta) < 0.1) {
-      sheetAngles[sheetIdx] = targetAngle;
+      settleAngles(current);
       applyTransforms();
       if (onDone) onDone();
       return;
@@ -114,7 +131,7 @@
         animId = requestAnimationFrame(step);
       } else {
         animId = null;
-        sheetAngles[sheetIdx] = targetAngle;
+        settleAngles(current);
         applyTransforms();
         if (onDone) onDone();
       }
@@ -124,37 +141,32 @@
 
   function goToPage(targetIdx) {
     const target = Math.max(0, Math.min(maxPage, targetIdx));
-    if (target === current) return;
+    if (target === current) {
+      stopAnimationAndSettle();
+      applyTransforms();
+      return;
+    }
     if (target > 0) startMusicOnce();
 
+    if (animId) {
+      cancelAnimationFrame(animId);
+      animId = null;
+    }
+
     if (target > current) {
-      if (target - current === 1) {
-        const sheetToFlip = current;
-        current = target;
-        updateNavUI();
-        animateSheet(sheetToFlip, -180, 520);
-      } else {
-        for (let i = current; i < target - 1; i++) sheetAngles[i] = -180;
-        const lastSheet = target - 1;
-        current = target;
-        updateNavUI();
-        applyTransforms(lastSheet);
-        animateSheet(lastSheet, -180, 520);
-      }
+      const lastSheet = target - 1;
+      current = target;
+      settleAngles(current, lastSheet);
+      updateNavUI();
+      applyTransforms(lastSheet);
+      animateSheet(lastSheet, -180, 480);
     } else {
-      if (current - target === 1) {
-        const sheetToFlip = current - 1;
-        current = target;
-        updateNavUI();
-        animateSheet(sheetToFlip, 0, 520);
-      } else {
-        for (let i = current - 1; i > target; i--) sheetAngles[i] = 0;
-        const lastSheet = target;
-        current = target;
-        updateNavUI();
-        applyTransforms(lastSheet);
-        animateSheet(lastSheet, 0, 520);
-      }
+      const lastSheet = target;
+      current = target;
+      settleAngles(current, lastSheet);
+      updateNavUI();
+      applyTransforms(lastSheet);
+      animateSheet(lastSheet, 0, 480);
     }
   }
 
@@ -169,8 +181,8 @@
   bookWrapper.addEventListener('pointerdown', (e) => {
     if (e.target.closest('input, button, select')) return;
     if (animId) {
-      cancelAnimationFrame(animId);
-      animId = null;
+      stopAnimationAndSettle();
+      applyTransforms();
     }
     isPointerDown = true;
     isDragging = false;
@@ -219,7 +231,7 @@
     if (!isPointerDown) return;
     isPointerDown = false;
 
-    if (!isDragging) {
+    if (!isDragging || dragSheetIdx < 0) {
       if (e.target.closest('input, button, select')) return;
       const rect = bookWrapper.getBoundingClientRect();
       const relX = (e.clientX - rect.left) / rect.width;
@@ -233,17 +245,21 @@
       if (angle < -50) {
         current = dragSheetIdx + 1;
         startMusicOnce();
+        settleAngles(current, dragSheetIdx);
         updateNavUI();
         animateSheet(dragSheetIdx, -180, 380);
       } else {
+        settleAngles(current, dragSheetIdx);
         animateSheet(dragSheetIdx, 0, 320);
       }
     } else if (dragDir === -1) {
       if (angle > -130) {
         current = dragSheetIdx;
+        settleAngles(current, dragSheetIdx);
         updateNavUI();
         animateSheet(dragSheetIdx, 0, 380);
       } else {
+        settleAngles(current, dragSheetIdx);
         animateSheet(dragSheetIdx, -180, 320);
       }
     }
@@ -264,6 +280,7 @@
     if (e.key === 'ArrowLeft') goToPage(current - 1);
   });
 
+  settleAngles(current);
   applyTransforms();
   updateNavUI();
 
