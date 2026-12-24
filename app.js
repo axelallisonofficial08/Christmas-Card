@@ -317,16 +317,45 @@
   /* =========================================================
      4. WEB AUDIO API POLYPHONIC CELESTA MUSIC BOX
   ========================================================= */
+  const musicDrawer = document.getElementById('musicDrawer');
+  const musicToggleTab = document.getElementById('musicToggleTab');
+  const musicCloseBtn = document.getElementById('musicCloseBtn');
   const musicBtn = document.getElementById('musicBtn');
   const playIcon = document.getElementById('playIcon');
   const pauseIcon = document.getElementById('pauseIcon');
-  const songSelect = document.getElementById('songSelect');
+  const currentSongTitle = document.getElementById('currentSongTitle');
+  const musicStatus = document.getElementById('musicStatus');
+  const trackItems = Array.from(document.querySelectorAll('.track-item'));
 
+  let currentSong = 'silent';
   let audioCtx = null;
   let masterGain = null;
   let isPlaying = false;
   let timerId = null;
   let noteIndex = 0;
+
+  function setDrawerOpen(open) {
+    musicDrawer.classList.toggle('is-open', open);
+    musicToggleTab.setAttribute('aria-expanded', String(open));
+  }
+
+  musicToggleTab.addEventListener('click', () => {
+    setDrawerOpen(!musicDrawer.classList.contains('is-open'));
+  });
+
+  musicCloseBtn.addEventListener('click', () => setDrawerOpen(false));
+
+  document.addEventListener('click', (e) => {
+    if (musicDrawer.classList.contains('is-open') && !musicDrawer.contains(e.target)) {
+      setDrawerOpen(false);
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && musicDrawer.classList.contains('is-open')) {
+      setDrawerOpen(false);
+    }
+  });
 
   const N = {
     C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.0, A3: 220.0, B3: 246.94,
@@ -409,7 +438,7 @@
 
   function scheduleNote() {
     if (!isPlaying) return;
-    const song = SONGS[songSelect.value] || SONGS.silent;
+    const song = SONGS[currentSong] || SONGS.silent;
     const [freq, beats, chord] = song.notes[noteIndex];
     const dur = beats * song.tempo;
     if (freq > 0) playTone(freq, dur, false);
@@ -422,6 +451,8 @@
     playIcon.style.display = playing ? 'none' : 'block';
     pauseIcon.style.display = playing ? 'block' : 'none';
     musicBtn.classList.toggle('is-playing', playing);
+    musicToggleTab.classList.toggle('is-playing', playing);
+    musicStatus.textContent = playing ? 'Sedang diputar' : 'Dijeda';
   }
 
   function startMusicOnce() {
@@ -445,9 +476,19 @@
     }
   });
 
-  songSelect.addEventListener('change', () => {
-    clearTimeout(timerId);
-    noteIndex = 0;
-    if (isPlaying) scheduleNote();
+  trackItems.forEach((item) => {
+    item.addEventListener('click', () => {
+      const nextSong = item.dataset.song;
+      if (!nextSong || !SONGS[nextSong]) return;
+      currentSong = nextSong;
+      currentSongTitle.textContent = item.dataset.label || nextSong;
+      trackItems.forEach((btn) => btn.classList.toggle('active', btn === item));
+      clearTimeout(timerId);
+      noteIndex = 0;
+      initAudio();
+      isPlaying = true;
+      updateMusicUI(true);
+      scheduleNote();
+    });
   });
 })();

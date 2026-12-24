@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
 
@@ -16,22 +16,58 @@
   <div class="ambient-stars" aria-hidden="true"></div>
   <canvas id="snowCanvas" aria-hidden="true"></canvas>
 
-  <!-- Compact Top-Right Music Box Player -->
-  <div class="music-pill ui-font">
-    <button id="musicBtn" class="music-btn" type="button" aria-label="Putar atau Jeda Musik">
-      <svg id="playIcon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px;">
-        <path d="M8 5v14l11-7z"/>
-      </svg>
-      <svg id="pauseIcon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
-        <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+  <!-- Collapsible Side Pop-Up Music Drawer -->
+  <aside id="musicDrawer" class="music-drawer ui-font" aria-label="Pemutar Musik Natal">
+    <button
+      id="musicToggleTab"
+      class="music-tab"
+      type="button"
+      aria-expanded="false"
+      aria-controls="musicPanel"
+      aria-label="Buka atau Tutup Pemutar Musik"
+    >
+      <svg class="music-note-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/>
       </svg>
     </button>
-    <select id="songSelect" class="song-select" aria-label="Pilih Lagu Natal">
-      <option value="silent">Silent Night</option>
-      <option value="jingle">Jingle Bells</option>
-      <option value="wish">We Wish You a Merry Christmas</option>
-    </select>
-  </div>
+
+    <div id="musicPanel" class="music-panel">
+      <div class="music-panel-header">
+        <span class="music-panel-title">Musik Natal</span>
+        <button id="musicCloseBtn" class="music-close-btn" type="button" aria-label="Tutup panel musik">&times;</button>
+      </div>
+
+      <div class="music-now-playing">
+        <button id="musicBtn" class="music-btn" type="button" aria-label="Putar atau Jeda Musik">
+          <svg id="playIcon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px;">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          <svg id="pauseIcon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+            <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+          </svg>
+        </button>
+        <div class="music-meta">
+          <div id="currentSongTitle" class="music-current-title">Silent Night</div>
+          <div id="musicStatus" class="music-status">Dijeda</div>
+        </div>
+      </div>
+
+      <div class="track-list" role="radiogroup" aria-label="Pilih Lagu Natal">
+        <button class="track-item active" type="button" data-song="silent" data-label="Silent Night">
+          <span class="track-dot" aria-hidden="true"></span>
+          Silent Night
+        </button>
+        <button class="track-item" type="button" data-song="jingle" data-label="Jingle Bells">
+          <span class="track-dot" aria-hidden="true"></span>
+          Jingle Bells
+        </button>
+        <button class="track-item" type="button" data-song="wish" data-label="We Wish You a Merry Christmas">
+          <span class="track-dot" aria-hidden="true"></span>
+          We Wish You a Merry Christmas
+        </button>
+      </div>
+    </div>
+  </aside>
 
   <!-- Main Portrait / Spread Flip Book Stage -->
   <main class="stage">
@@ -365,6 +401,6 @@
 
   <div id="toast" class="toast ui-font" role="status" aria-live="polite">Ucapan berhasil disalin!</div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
