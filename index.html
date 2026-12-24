@@ -4,36 +4,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Malam Natal — Buku Pop-Up 3D Spesial</title>
+  <title>Selamat Malam Natal — Flip Book Interaktif</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    /* =========================================================
-       1. DESIGN TOKENS & BASE RESET
-       No external fonts or libraries required — 100% self-contained
-    ========================================================= */
     :root {
-      --bg-top: #071222;
-      --bg-mid: #102038;
-      --bg-low: #231118;
-      --velvet-1: #721320;
-      --velvet-2: #4c0a13;
-      --velvet-3: #2d050b;
-      --gold-light: #fff3bf;
-      --gold-mid: #e0b341;
-      --gold-deep: #9c721e;
-      --paper-1: #fdf9f1;
-      --paper-2: #f1e6d2;
-      --paper-edge: #d8c7aa;
-      --ink-main: #3a2920;
-      --ink-soft: #6c5545;
-
-      /* Book dimensions (scaled smoothly via JS transform) */
-      --page-w: 410px;
-      --page-h: 500px;
-      --spread-w: 820px;
-
-      /* Smooth JS-interpolated 3D camera variables */
-      --cam-rx: 14deg;
-      --cam-ry: 0deg;
+      --bg-top: #07111f;
+      --bg-mid: #102036;
+      --bg-bot: #290e16;
+      --leather: #6e141c;
+      --leather-dark: #490b11;
+      --leather-spine: #3c080d;
+      --gold: #e8c468;
+      --gold-soft: #f7e3a1;
+      --cream: #faf6ed;
+      --cream-back: #efe7d6;
+      --ink-dark: #3b281d;
+      --ink-muted: #624a3a;
+      --spine-w: 18px;
     }
 
     *, *::before, *::after {
@@ -47,129 +36,75 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background:
-        radial-gradient(circle at 50% 42%, rgba(168, 72, 46, 0.25) 0%, transparent 50%),
-        radial-gradient(circle at 18% 18%, rgba(224, 179, 65, 0.14) 0%, transparent 38%),
-        radial-gradient(circle at 82% 80%, rgba(120, 22, 34, 0.34) 0%, transparent 45%),
-        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 45%, var(--bg-low) 100%);
-      color: var(--paper-1);
-      font-family: Georgia, "Times New Roman", serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+      color: var(--cream);
+      font-family: "Playfair Display", Georgia, "Times New Roman", serif;
       user-select: none;
       -webkit-user-select: none;
+      overscroll-behavior: none;
     }
 
     .ui-font {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     }
 
-    .script-font {
-      font-family: "Brush Script MT", "Apple Chancery", "Snell Roundhand", Georgia, serif;
-      font-style: italic;
-    }
-
-    /* Separate lightweight snow canvas behind the 3D scene */
+    /* Falling Snow Canvas */
     #snowCanvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
-      pointer-events: none;
       z-index: 1;
+      pointer-events: none;
     }
 
-    /* =========================================================
-       2. TOP-RIGHT MUSIC BAR & HINT (Outside 3D Stage!)
-    ========================================================= */
-    .music-bar {
+    /* Compact Top-Right Music Player Pill */
+    .music-pill {
       position: fixed;
-      top: 14px;
-      right: 14px;
+      top: max(12px, env(safe-area-inset-top));
+      right: max(12px, env(safe-area-inset-right));
       z-index: 60;
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 7px 12px;
+      padding: 5px 12px 5px 5px;
       border-radius: 999px;
-      background: rgba(11, 20, 35, 0.84);
-      border: 1px solid rgba(224, 179, 65, 0.42);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+      background: rgba(10, 18, 30, 0.92);
+      border: 1px solid rgba(232, 196, 104, 0.55);
+      max-width: calc(100vw - 24px);
     }
 
     .music-btn {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border: none;
       border-radius: 50%;
-      background: linear-gradient(180deg, #ffe38f, #d9a832);
-      color: #2c070b;
+      background: var(--gold);
+      color: var(--leather-dark);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: transform 0.16s ease;
     }
-
-    .music-btn:hover { transform: scale(1.06); }
-    .music-btn:active { transform: scale(0.95); }
 
     .song-select {
       background: transparent;
-      color: var(--gold-light);
+      color: var(--gold-soft);
       border: none;
       font-size: 12px;
       font-weight: 600;
       outline: none;
       cursor: pointer;
-      max-width: 140px;
+      max-width: 170px;
     }
 
     .song-select option {
-      background: #0e1a2d;
-      color: #fdf9f1;
+      background: #0d1a2c;
+      color: #faf6ed;
     }
 
-    .vol-slider {
-      width: 68px;
-      accent-color: #e0b341;
-      cursor: pointer;
-    }
-
-    @media (max-width: 520px) {
-      .vol-slider { display: none; }
-      .song-select { max-width: 118px; }
-    }
-
-    .top-hint {
-      position: fixed;
-      top: 18px;
-      left: 16px;
-      z-index: 50;
-      font-size: 12px;
-      color: rgba(255, 243, 191, 0.82);
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      pointer-events: none;
-    }
-
-    .hint-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #f3cb57;
-      box-shadow: 0 0 8px #f3cb57;
-    }
-
-    @media (max-width: 680px) {
-      .top-hint { display: none; }
-    }
-
-    /* =========================================================
-       3. 3D STAGE & ANTI-ARTIFACT BOOK CONTAINER
-       CRITICAL: NO overflow:hidden, NO filter, NO backdrop-filter
-       on any element with transform-style: preserve-3d.
-    ========================================================= */
+    /* Main Stage */
     .stage {
       position: relative;
       z-index: 10;
@@ -178,335 +113,416 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      perspective: 2200px;
+      padding: 60px 12px 104px;
       touch-action: pan-y;
     }
 
-    .book-scale {
-      transform-origin: center center;
-      will-change: transform;
-      touch-action: pan-y;
-    }
-
-    .book-camera {
+    /* Portrait Flip Book Container — ZERO box-shadow */
+    .book-wrapper {
       position: relative;
-      width: var(--spread-w);
-      height: var(--page-h);
-      transform-style: preserve-3d;
-      transform: translate3d(0, 0, 0) rotateX(var(--cam-rx)) rotateY(var(--cam-ry));
-      will-change: transform;
-      touch-action: pan-y;
+      width: min(92vw, 420px);
+      height: clamp(490px, 68vh, 600px);
+      perspective: 1600px;
       cursor: grab;
+      touch-action: pan-y;
     }
 
-    .book-camera:active {
+    .book-wrapper:active {
       cursor: grabbing;
     }
 
-    /* Static low-opacity shadow plane beneath book (no heavy filter blur on 3D leaves) */
-    .book-shadow {
-      position: absolute;
-      left: 50%;
-      top: 16px;
-      width: 820px;
-      height: 500px;
-      transform: translate3d(-50%, 0, -24px);
-      border-radius: 18px;
-      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.56) 0%, rgba(0, 0, 0, 0.22) 60%, transparent 82%);
-      pointer-events: none;
-    }
-
-    /* Velvet Hardcover Board behind the pages */
-    .hardcover-board {
-      position: absolute;
-      inset: -12px -14px;
-      border-radius: 14px;
-      background: linear-gradient(160deg, var(--velvet-1) 0%, var(--velvet-2) 55%, var(--velvet-3) 100%);
-      border: 2px solid #a88029;
-      box-shadow:
-        0 18px 40px rgba(0, 0, 0, 0.55),
-        inset 0 0 0 4px rgba(224, 179, 65, 0.28);
-      transform: translate3d(0, 0, -14px);
-      pointer-events: none;
-    }
-
-    /* Paper stack edge illusion */
-    .page-stack-edge {
-      position: absolute;
-      inset: -4px -6px;
-      border-radius: 9px;
-      background: linear-gradient(90deg, #cbb899 0%, #efe4cf 48.5%, #bda885 50%, #efe4cf 51.5%, #cbb899 100%);
-      transform: translate3d(0, 0, -6px);
-      pointer-events: none;
-    }
-
-    /* =========================================================
-       4. REAL-TIME FLIPPABLE DOUBLE-PAGE SHEETS
-       Each sheet sits on the RIGHT side (left: 50%) and hinges
-       around its left edge (the center spine).
-       Flipping from right to left rotates Y: 0deg -> -180deg.
-    ========================================================= */
-    .sheet {
+    /* Left Leather Spine */
+    .book-spine {
       position: absolute;
       top: 0;
-      left: 50%;
-      width: var(--page-w);
-      height: var(--page-h);
+      left: 0;
+      width: var(--spine-w);
+      height: 100%;
+      background: var(--leather-spine);
+      border-top-left-radius: 12px;
+      border-bottom-left-radius: 12px;
+      border: 1.5px solid var(--gold);
+      border-right: 1px solid rgba(232, 196, 104, 0.5);
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .book-spine::after {
+      content: "";
+      position: absolute;
+      top: 14px;
+      bottom: 14px;
+      left: 6px;
+      width: 1px;
+      background: rgba(232, 196, 104, 0.35);
+    }
+
+    /* Pages Stack (right of spine) */
+    .book-pages {
+      position: absolute;
+      top: 0;
+      left: calc(var(--spine-w) - 2px);
+      right: 0;
+      bottom: 0;
+      transform-style: preserve-3d;
+    }
+
+    /* Each Turning Sheet */
+    .sheet {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       transform-origin: left center;
       transform-style: preserve-3d;
-      /* Dynamic transform & transition set by JS */
-      transform: translate3d(0, 0, 0) rotateY(0deg);
+      transform: rotateY(0deg);
       will-change: transform;
     }
 
-    .sheet.animating {
-      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .face {
+    .sheet-face {
       position: absolute;
       inset: 0;
+      width: 100%;
+      height: 100%;
+      border-top-right-radius: 14px;
+      border-bottom-right-radius: 14px;
+      overflow: hidden;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      transform-style: preserve-3d;
-      border-radius: 2px 10px 10px 2px;
-      border: 1px solid #d9cab0;
     }
 
-    .face-front {
-      background-color: var(--paper-1);
-      background-image: linear-gradient(180deg, #fffdf8 0%, #f2e8d4 100%);
-      box-shadow: inset 24px 0 36px -22px rgba(45, 28, 12, 0.28);
-      transform: translate3d(0, 0, 1px);
+    .sheet-front {
+      transform: rotateY(0deg);
     }
 
-    .face-back {
-      background-color: var(--paper-1);
-      background-image: linear-gradient(180deg, #fffdf8 0%, #f2e8d4 100%);
-      border-radius: 10px 2px 2px 10px;
-      box-shadow: inset -24px 0 36px -22px rgba(45, 28, 12, 0.28);
-      transform: rotateY(180deg) translate3d(0, 0, 1px);
+    /* Solid Cream Paper Backing on turned sheet */
+    .sheet-back {
+      transform: rotateY(180deg);
+      background: var(--cream-back);
+      border: 1.5px solid var(--gold);
+      border-top-left-radius: 14px;
+      border-bottom-left-radius: 14px;
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
     }
 
-    /* Decorative subtle inner page border */
-    .page-frame {
-      position: absolute;
-      inset: 14px;
-      border: 1px solid rgba(176, 136, 56, 0.36);
-      border-radius: 4px;
-      pointer-events: none;
-    }
-
-    .page-ribbon-note {
-      position: absolute;
-      left: 22px;
-      right: 22px;
-      bottom: 18px;
-      text-align: center;
-      color: var(--ink-soft);
-      font-size: 12.5px;
-      line-height: 1.48;
-      pointer-events: none;
-    }
-
-    .page-ribbon-note strong {
-      color: #6b0f1a;
-    }
-
-    /* Cover Front Styling (Velvet + Gold Foil Frame) */
-    .cover-front {
-      background:
-        radial-gradient(circle at 30% 22%, rgba(255, 224, 150, 0.14) 0%, transparent 48%),
-        linear-gradient(148deg, #7c1522 0%, var(--velvet-1) 42%, var(--velvet-2) 78%, var(--velvet-3) 100%);
-      border: 2px solid #a88029;
-      box-shadow:
-        inset 14px 0 24px rgba(0, 0, 0, 0.45),
-        inset -2px 0 8px rgba(255, 224, 140, 0.14);
+    /* =========================================
+       PAGE 1: LEATHER COVER
+    ========================================= */
+    .page-cover {
+      width: 100%;
+      height: 100%;
+      background: var(--leather);
+      border: 1.5px solid var(--gold);
+      border-left: none;
+      border-top-right-radius: 14px;
+      border-bottom-right-radius: 14px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 36px 28px;
       text-align: center;
-      color: var(--gold-light);
+      padding: 36px 24px 34px;
+      color: var(--gold-soft);
+      position: relative;
     }
 
-    .cover-border {
+    .cover-inner-border {
       position: absolute;
-      inset: 14px;
-      border: 2px solid var(--gold-mid);
-      border-radius: 3px 8px 8px 3px;
-      box-shadow: inset 0 0 0 5px transparent, inset 0 0 0 6px rgba(224, 179, 65, 0.42);
+      inset: 10px;
+      border: 1px solid rgba(232, 196, 104, 0.72);
+      border-radius: 9px;
       pointer-events: none;
     }
 
-    .gold-title {
-      color: #f6d575;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+    .cover-edition {
+      position: relative;
+      z-index: 2;
+      font-size: 10.5px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
     }
 
-    /* =========================================================
-       5. TRUE 3D POP-UP DIORAMA LAYERS (NO DROP-SHADOW FILTER!)
-       Each spread's pop-up stands up proportionally using --pop (0..1)
-    ========================================================= */
-    .spread-popup {
-      position: absolute;
-      inset: 0;
-      transform-style: preserve-3d;
-      pointer-events: none;
-      --pop: 0;
+    .cover-emblem {
+      position: relative;
+      z-index: 2;
+      width: 120px;
+      height: auto;
+      display: block;
     }
 
-    .pop-layer {
-      position: absolute;
-      transform-origin: bottom center;
-      transform-style: preserve-3d;
-      /* Smoothly folds down (-88deg) -> stands upright (-16deg) as --pop goes 0 -> 1 */
-      transform:
-        translate3d(0, 0, var(--pz, 20px))
-        rotateX(calc(-88deg + var(--pop) * 72deg))
-        rotateY(var(--ry, 0deg));
-      opacity: calc(0.08 + var(--pop) * 0.92);
-      will-change: transform, opacity;
+    .cover-title-block {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
 
-    /* Interactive HTML inside Spread 3 plaque */
-    .pop-interactive {
-      pointer-events: auto;
+    .cover-title {
+      margin: 0;
+      font-size: clamp(32px, 8.5vw, 42px);
+      line-height: 1.12;
+      font-weight: 700;
+      color: #fff2c2;
+      border: none;
+      text-decoration: none;
     }
 
-    /* Gentle SVG light twinkle (opacity only — GPU friendly) */
-    @keyframes lightPulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.45; }
+    .cover-title .word-selamat {
+      display: block;
+      font-style: italic;
+      font-weight: 400;
+      color: var(--gold);
+      border: none;
+      margin: 0;
+      padding: 0;
     }
-    .twinkle { animation: lightPulse 2.1s infinite ease-in-out; }
-    .tw-1 { animation-delay: 0.4s; }
-    .tw-2 { animation-delay: 0.9s; }
-    .tw-3 { animation-delay: 1.5s; }
 
-    /* =========================================================
-       6. SPREAD 3 GREETING CARD FORM
-    ========================================================= */
-    .greeting-card {
-      width: 390px;
-      background: #fdf8ee;
-      border: 2px solid #cfa33c;
-      border-radius: 16px;
-      padding: 18px 20px;
+    .cover-title .word-natal {
+      display: block;
+      border: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .cover-subtitle {
+      margin: 12px 0 0;
+      font-size: 14px;
+      font-style: italic;
+      color: rgba(247, 227, 161, 0.92);
+    }
+
+    .cover-btn {
+      position: relative;
+      z-index: 2;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 28px;
+      background: var(--gold);
+      color: var(--leather-dark);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    /* =========================================
+       PAGES 2–4: WARM CREAM INTERIOR
+    ========================================= */
+    .page-cream {
+      width: 100%;
+      height: 100%;
+      background: var(--cream);
+      border: 1.5px solid var(--gold);
+      border-left: none;
+      border-top-right-radius: 14px;
+      border-bottom-right-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      color: var(--ink-dark);
+      overflow: hidden;
+    }
+
+    .art-area {
+      position: relative;
+      width: 100%;
+      height: 52%;
+      flex-shrink: 0;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(232, 196, 104, 0.55);
+    }
+
+    .art-area.compact {
+      height: 41%;
+    }
+
+    .art-area svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .text-area {
+      flex: 1;
+      padding: 18px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       text-align: center;
-      color: var(--ink-main);
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.28);
+      gap: 10px;
+      background: var(--cream);
+    }
+
+    .page-heading {
+      margin: 0;
+      font-size: clamp(20px, 5.2vw, 24px);
+      line-height: 1.2;
+      color: var(--leather);
+      font-weight: 700;
+    }
+
+    .page-message {
+      margin: 0;
+      font-size: clamp(13px, 3.3vw, 14px);
+      line-height: 1.58;
+      color: var(--ink-muted);
+      max-width: 320px;
+    }
+
+    .meta-tags {
+      margin-top: 2px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(232, 196, 104, 0.18);
+      border: 1px solid rgba(232, 196, 104, 0.55);
+      font-size: 11.5px;
+      color: var(--ink-dark);
+      line-height: 1.4;
+    }
+
+    .meta-tags strong {
+      color: var(--leather);
+    }
+
+    /* Personalization Form (Page 4) */
+    .form-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      text-align: left;
     }
 
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 12px;
-      text-align: left;
+      gap: 8px;
     }
 
-    .form-label {
+    .field-label {
       display: block;
       font-size: 10px;
       font-weight: 700;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #7a5e48;
-      margin-bottom: 4px;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
     }
 
-    .form-input {
+    .field-input {
       width: 100%;
-      padding: 7px 10px;
-      font-size: 12.5px;
+      padding: 8px 10px;
       border-radius: 8px;
-      border: 1px solid rgba(156, 114, 30, 0.4);
+      border: 1px solid rgba(176, 134, 48, 0.55);
       background: #ffffff;
-      color: #3a2920;
+      color: var(--ink-dark);
+      font-size: 12.5px;
       outline: none;
       user-select: text;
       -webkit-user-select: text;
+      touch-action: auto;
     }
 
-    .form-input:focus {
-      border-color: #b88725;
-      box-shadow: 0 0 0 2px rgba(224, 179, 65, 0.25);
+    .field-input:focus {
+      border-color: var(--leather);
     }
 
-    .btn-gold {
+    .live-quote {
+      margin: 0;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(232, 196, 104, 0.16);
+      border: 1px solid rgba(232, 196, 104, 0.5);
+      font-size: 12px;
+      line-height: 1.48;
+      color: var(--ink-dark);
+      text-align: center;
+    }
+
+    .live-quote strong {
+      color: var(--leather);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .action-btn {
+      flex: 1;
       border: none;
       border-radius: 999px;
-      padding: 9px 18px;
-      font-size: 11.5px;
+      padding: 10px 10px;
+      font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      background: linear-gradient(135deg, #ffe591 0%, #dfb03a 100%);
-      color: #3a090e;
       cursor: pointer;
-      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.22);
-      transition: transform 0.15s ease;
     }
-    .btn-gold:hover { transform: scale(1.04); }
 
-    .btn-maroon {
-      border: none;
-      border-radius: 999px;
-      padding: 9px 18px;
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      background: #6b0f1a;
-      color: #fff3bf;
-      cursor: pointer;
-      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.22);
-      transition: transform 0.15s ease, background 0.15s ease;
+    .action-copy {
+      background: var(--leather);
+      color: var(--gold-soft);
     }
-    .btn-maroon:hover { background: #841523; transform: scale(1.04); }
 
-    /* =========================================================
-       7. BOTTOM NAVIGATION BAR & TOAST
-    ========================================================= */
-    .nav-bar {
+    .action-home {
+      background: var(--gold);
+      color: var(--leather-dark);
+    }
+
+    /* Bottom Navigation Bar */
+    .nav-wrap {
       position: fixed;
-      bottom: 18px;
+      bottom: max(12px, env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
       z-index: 60;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 10px;
-      padding: 7px 12px;
+      gap: 6px;
+      max-width: 96vw;
+    }
+
+    .nav-hint {
+      font-size: 11px;
+      color: rgba(247, 227, 161, 0.82);
+      text-align: center;
+    }
+
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
       border-radius: 999px;
-      background: rgba(11, 20, 35, 0.84);
-      border: 1px solid rgba(224, 179, 65, 0.42);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+      background: rgba(10, 18, 30, 0.92);
+      border: 1px solid rgba(232, 196, 104, 0.55);
     }
 
     .nav-btn {
       border: none;
       border-radius: 999px;
-      padding: 8px 14px;
+      padding: 8px 13px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: opacity 0.18s ease, background 0.18s ease;
+      white-space: nowrap;
     }
 
     .nav-prev {
       background: transparent;
-      color: #fff3bf;
+      color: var(--gold-soft);
     }
-    .nav-prev:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); }
 
     .nav-next {
-      background: linear-gradient(180deg, #ffe28a, #dca930);
-      color: #2c070b;
+      background: var(--gold);
+      color: var(--leather-dark);
     }
-    .nav-next:hover:not(:disabled) { filter: brightness(1.06); }
 
     .nav-btn:disabled {
       opacity: 0.35;
@@ -517,7 +533,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      padding: 0 4px;
+      padding: 0 2px;
     }
 
     .dot {
@@ -526,423 +542,313 @@
       border-radius: 999px;
       border: none;
       padding: 0;
-      background: rgba(255, 243, 191, 0.32);
+      background: rgba(247, 227, 161, 0.35);
       cursor: pointer;
-      transition: all 0.25s ease;
-    }
-    .dot.active {
-      width: 24px;
-      background: #f5ce5c;
+      transition: width 0.2s ease, background 0.2s ease;
     }
 
+    .dot.active {
+      width: 22px;
+      background: var(--gold);
+    }
+
+    /* Toast Notification */
     .toast {
       position: fixed;
-      bottom: 78px;
+      bottom: 98px;
       left: 50%;
-      transform: translate(-50%, 14px);
-      z-index: 80;
-      padding: 9px 18px;
+      transform: translateX(-50%);
+      z-index: 70;
+      padding: 8px 18px;
       border-radius: 999px;
-      background: rgba(11, 20, 35, 0.94);
-      border: 1px solid rgba(224, 179, 65, 0.55);
-      color: #fff3bf;
+      background: rgba(10, 18, 30, 0.95);
+      border: 1px solid var(--gold);
+      color: var(--gold-soft);
       font-size: 12px;
       font-weight: 600;
       opacity: 0;
       pointer-events: none;
-      transition: all 0.28s ease;
+      transition: opacity 0.2s ease;
     }
+
     .toast.show {
       opacity: 1;
-      transform: translate(-50%, 0);
     }
   </style>
 </head>
 <body>
 
-  <!-- Falling Snow Canvas (Lightweight, DPI-aware, separated from 3D CSS) -->
+  <!-- Falling Snow Canvas -->
   <canvas id="snowCanvas"></canvas>
 
-  <!-- Subtle desktop hint -->
-  <div class="top-hint ui-font">
-    <span class="hint-dot"></span>
-    <span>Geser (slide) halaman untuk membuka • Gerakkan kursor untuk efek 3D</span>
-  </div>
-
-  <!-- Top-Right Music Controller -->
-  <div class="music-bar ui-font">
-    <button id="musicPlayBtn" class="music-btn" type="button" title="Putar / Jeda Musik" aria-label="Putar atau Jeda Musik">
-      <svg id="playIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px;">
+  <!-- Compact Top-Right Music Box Player -->
+  <div class="music-pill ui-font">
+    <button id="musicBtn" class="music-btn" type="button" aria-label="Putar atau Jeda Musik">
+      <svg id="playIcon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px;">
         <path d="M8 5v14l11-7z"/>
       </svg>
-      <svg id="pauseIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+      <svg id="pauseIcon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
         <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
       </svg>
     </button>
     <select id="songSelect" class="song-select" aria-label="Pilih Lagu Natal">
       <option value="silent">Silent Night</option>
       <option value="jingle">Jingle Bells</option>
-      <option value="wish">We Wish You</option>
+      <option value="wish">We Wish You a Merry Christmas</option>
     </select>
-    <input id="volumeSlider" class="vol-slider" type="range" min="0" max="1" step="0.05" value="0.65" aria-label="Volume Musik" />
   </div>
 
-  <!-- Main 3D Stage -->
-  <main id="stage" class="stage">
-    <div id="bookScale" class="book-scale">
-      <div id="bookCamera" class="book-camera">
-        <div class="book-shadow"></div>
-        <div class="hardcover-board"></div>
-        <div class="page-stack-edge"></div>
+  <!-- Main Portrait Flip Book Stage -->
+  <main class="stage">
+    <div id="bookWrapper" class="book-wrapper">
+      <div class="book-spine" aria-hidden="true"></div>
 
-        <!-- =========================================================
-             STATIC INSIDE-BACK BASE (Spread 3 Right Page Foundation)
-        ========================================================= -->
-        <div class="face face-front" style="left: 50%; width: var(--page-w); height: var(--page-h); transform: translate3d(0,0,0px); pointer-events:none;">
-          <div class="page-frame"></div>
-          <div class="page-ribbon-note">
-            <span class="script-font" style="font-size:24px; color:#174c3b; display:block;">Salam Hangat</span>
-            Dari: <strong class="sender-display">Keluarga Kami</strong>
-          </div>
-        </div>
+      <div class="book-pages">
 
-        <!-- =========================================================
-             SHEET 0 (Cover Front -> Spread 1 Left Page)
-        ========================================================= -->
-        <div id="sheet-0" class="sheet" data-index="0">
-          <!-- Front: Velvet Hardcover -->
-          <div class="face face-front cover-front">
-            <div class="cover-border"></div>
-            <div style="position:relative; z-index:2;">
-              <div class="ui-font" style="font-size:10px; letter-spacing:0.26em; text-transform:uppercase; color:rgba(255,243,191,0.88);">
-                Edisi Spesial • 24 Desember 2026
-              </div>
-              <svg width="132" height="132" viewBox="0 0 140 140" style="margin-top:12px;">
-                <circle cx="70" cy="70" r="52" fill="none" stroke="#e0b341" stroke-width="2.5" stroke-dasharray="5 4"/>
-                <circle cx="70" cy="70" r="43" fill="none" stroke="rgba(224,179,65,0.6)" stroke-width="1"/>
-                <!-- Elegant Snowflake / Bethlehem Star -->
-                <path d="M70 24 L77 61 L114 70 L77 79 L70 116 L63 79 L26 70 L63 61 Z" fill="#f3cb57" class="twinkle"/>
-                <circle cx="70" cy="70" r="6" fill="#fffbe0"/>
-                <path d="M70 16 L70 124 M16 70 L124 70" stroke="rgba(255,243,191,0.35)" stroke-width="1"/>
+        <!-- SHEET 0: PAGE 1 — SAMPUL -->
+        <div class="sheet" data-sheet="0">
+          <div class="sheet-face sheet-front">
+            <div class="page-cover">
+              <div class="cover-inner-border"></div>
+              <div class="cover-edition ui-font">EDISI MALAM NATAL &bull; 2026</div>
+
+              <svg class="cover-emblem" viewBox="0 0 160 110" fill="none" aria-hidden="true">
+                <circle cx="80" cy="48" r="34" stroke="#e8c468" stroke-width="1.2" stroke-dasharray="4 4"/>
+                <path d="M80 8 L88 40 L120 48 L88 56 L80 88 L72 56 L40 48 L72 40 Z" fill="#e8c468"/>
+                <circle cx="80" cy="48" r="5" fill="#fff7d6"/>
+                <path d="M52 84 C38 74 28 80 26 90 C38 94 48 90 52 84 Z" fill="#1e634c"/>
+                <path d="M108 84 C122 74 132 80 134 90 C122 94 112 90 108 84 Z" fill="#1e634c"/>
+                <circle cx="56" cy="86" r="3.5" fill="#d93848"/>
+                <circle cx="104" cy="86" r="3.5" fill="#d93848"/>
               </svg>
-            </div>
-            <div style="position:relative; z-index:2;">
-              <div class="script-font gold-title" style="font-size:46px; line-height:1;">Selamat</div>
-              <h1 class="gold-title" style="margin:2px 0 0; font-size:34px; letter-spacing:0.06em;">Malam Natal</h1>
-              <div style="width:110px; height:1px; background:rgba(243,203,87,0.7); margin:12px auto;"></div>
-              <p style="margin:0; font-style:italic; font-size:14px; color:rgba(255,243,191,0.92);">
-                Sebuah Buku Pop-Up Spesial
-              </p>
-            </div>
-            <div class="ui-font" style="position:relative; z-index:2; font-size:11px; letter-spacing:0.18em; text-transform:uppercase; color:#2f080d; background:linear-gradient(135deg,#ffe591,#e0b341); padding:10px 22px; border-radius:999px; font-weight:700;">
-              Geser atau Klik untuk Membuka ✦
-            </div>
-          </div>
 
-          <!-- Back: Spread 1 Left Page -->
-          <div class="face face-back">
-            <div class="page-frame"></div>
-            <div class="page-ribbon-note">
-              <span class="script-font" style="font-size:24px; color:#6b0f1a; display:block;">Malam Penuh Damai</span>
-              Di bawah cahaya pohon Natal yang hangat,<br/>semoga sukacita memenuhi rumahmu.
-            </div>
-          </div>
-        </div>
-
-        <!-- =========================================================
-             SHEET 1 (Spread 1 Right Page -> Spread 2 Left Page)
-        ========================================================= -->
-        <div id="sheet-1" class="sheet" data-index="1">
-          <!-- Front: Spread 1 Right Page -->
-          <div class="face face-front">
-            <div class="page-frame"></div>
-            <div class="page-ribbon-note">
-              <span class="script-font" style="font-size:24px; color:#174c3b; display:block;">Kasih &amp; Kehangatan</span>
-              Untuk: <strong class="recipient-display">Sahabat Tercinta</strong><br/>Selamat Malam Natal 2026!
-            </div>
-          </div>
-
-          <!-- Back: Spread 2 Left Page -->
-          <div class="face face-back">
-            <div class="page-frame"></div>
-            <div class="page-ribbon-note">
-              <span class="script-font" style="font-size:24px; color:#173152; display:block;">Desa di Bawah Salju</span>
-              Di keheningan malam musim dingin,<br/>setiap jendela memancarkan harapan baru.
-            </div>
-          </div>
-        </div>
-
-        <!-- =========================================================
-             SHEET 2 (Spread 2 Right Page -> Spread 3 Left Page)
-        ========================================================= -->
-        <div id="sheet-2" class="sheet" data-index="2">
-          <!-- Front: Spread 2 Right Page -->
-          <div class="face face-front">
-            <div class="page-frame"></div>
-            <div class="page-ribbon-note">
-              <span class="script-font" style="font-size:24px; color:#6b0f1a; display:block;">Keajaiban Natal</span>
-              Semoga setiap doa dan langkah baikmu<br/>bertemu kebahagiaan di tahun 2027.
-            </div>
-          </div>
-
-          <!-- Back: Spread 3 Left Page -->
-          <div class="face face-back">
-            <div class="page-frame"></div>
-            <div class="page-ribbon-note">
-              <span class="script-font" style="font-size:24px; color:#6b0f1a; display:block;">Cahaya Harapan</span>
-              Edit nama di kartu tengah lalu tekan <em>Salin Ucapan</em>.
-            </div>
-          </div>
-        </div>
-
-        <!-- =========================================================
-             POP-UP DIORAMA 1: RUANG HANGAT & POHON NATAL RAKSASA
-             (Active when currentView == 1)
-        ========================================================= -->
-        <div id="popup-1" class="spread-popup">
-          <!-- Back Wall & Twin Snowy Windows (Z: 18px) -->
-          <div class="pop-layer" style="left:50%; bottom:116px; width:740px; height:270px; margin-left:-370px; --pz:18px;">
-            <svg viewBox="0 0 740 270" width="100%" height="100%">
-              <path d="M12 270 L12 104 Q185 10 370 42 Q555 10 728 104 L728 270 Z" fill="#f5ecda" stroke="#ccb692" stroke-width="3"/>
-              <!-- Left Snowy Window -->
-              <path d="M72 222 L72 118 Q148 58 224 118 L224 222 Z" fill="#132c4c" stroke="#a68144" stroke-width="4"/>
-              <line x1="148" y1="90" x2="148" y2="222" stroke="#e6d7bc" stroke-width="4"/>
-              <line x1="72" y1="154" x2="224" y2="154" stroke="#e6d7bc" stroke-width="4"/>
-              <circle cx="118" cy="122" r="3" fill="#fff5bf" class="twinkle"/>
-              <circle cx="182" cy="138" r="2.2" fill="#fff5bf" class="twinkle tw-1"/>
-              <!-- Right Snowy Window -->
-              <path d="M516 222 L516 118 Q592 58 668 118 L668 222 Z" fill="#132c4c" stroke="#a68144" stroke-width="4"/>
-              <line x1="592" y1="90" x2="592" y2="222" stroke="#e6d7bc" stroke-width="4"/>
-              <line x1="516" y1="154" x2="668" y2="154" stroke="#e6d7bc" stroke-width="4"/>
-              <circle cx="556" cy="126" r="2.5" fill="#fff5bf" class="twinkle tw-2"/>
-              <circle cx="628" cy="134" r="3" fill="#fff5bf" class="twinkle tw-3"/>
-              <!-- Pine Garland -->
-              <path d="M52 108 Q210 144 370 98 Q530 144 688 108" fill="none" stroke="#1b5441" stroke-width="12" stroke-linecap="round"/>
-              <circle cx="152" cy="124" r="5" fill="#d93848"/>
-              <circle cx="252" cy="118" r="5" fill="#f3cb57"/>
-              <circle cx="488" cy="118" r="5" fill="#f3cb57"/>
-              <circle cx="588" cy="124" r="5" fill="#d93848"/>
-            </svg>
-          </div>
-
-          <!-- Left Brick Fireplace & Armchair (Z: 46px) -->
-          <div class="pop-layer" style="left:46px; bottom:102px; width:210px; height:180px; --pz:46px; --ry:12deg;">
-            <svg viewBox="0 0 210 180" width="100%" height="100%">
-              <rect x="40" y="0" width="130" height="82" fill="#a99986" stroke="#7d6e5c" stroke-width="2"/>
-              <rect x="14" y="76" width="182" height="15" rx="3" fill="#6b3e26"/>
-              <rect x="26" y="91" width="158" height="89" fill="#8d7e6c" stroke="#695c4d" stroke-width="2"/>
-              <path d="M60 180 L60 124 Q105 98 150 124 L150 180 Z" fill="#23120f"/>
-              <path d="M78 176 Q88 138 105 124 Q122 138 132 176 Z" fill="#ff7d26"/>
-              <path d="M90 176 Q98 150 105 140 Q112 150 120 176 Z" fill="#ffd95a"/>
-              <!-- Stockings -->
-              <path d="M52 91 L52 124 C52 132 66 132 66 124 L66 118 L60 118 L60 91 Z" fill="#b32631"/>
-              <rect x="50" y="91" width="12" height="6" rx="2" fill="#fff"/>
-              <path d="M148 91 L148 124 C148 132 162 132 162 124 L162 118 L156 118 L156 91 Z" fill="#1e5e47"/>
-              <rect x="146" y="91" width="12" height="6" rx="2" fill="#fff"/>
-            </svg>
-          </div>
-
-          <!-- Right Armchair & Golden Lantern (Z: 48px) -->
-          <div class="pop-layer" style="right:46px; bottom:102px; width:210px; height:180px; --pz:48px; --ry:-12deg;">
-            <svg viewBox="0 0 210 180" width="100%" height="100%">
-              <rect x="34" y="42" width="96" height="82" rx="20" fill="#6b0f1a"/>
-              <rect x="20" y="88" width="124" height="56" rx="14" fill="#821622"/>
-              <rect x="36" y="98" width="92" height="30" rx="8" fill="#9c1e2c"/>
-              <rect x="34" y="142" width="10" height="28" rx="3" fill="#4f2c1b"/>
-              <rect x="120" y="142" width="10" height="28" rx="3" fill="#4f2c1b"/>
-              <rect x="64" y="74" width="40" height="30" rx="8" fill="#e5be58" transform="rotate(-8 84 89)"/>
-              <rect x="170" y="52" width="5" height="120" fill="#9c721f"/>
-              <ellipse cx="172.5" cy="172" rx="18" ry="6" fill="#755312"/>
-              <rect x="156" y="18" width="33" height="38" rx="8" fill="#ffdf7d" stroke="#b88725" stroke-width="2.5"/>
-            </svg>
-          </div>
-
-          <!-- Giant Christmas Tree Back Layer (Z: 74px) -->
-          <div class="pop-layer" style="left:50%; bottom:96px; width:310px; height:340px; margin-left:-155px; --pz:74px;">
-            <svg viewBox="0 0 310 340" width="100%" height="100%">
-              <rect x="134" y="284" width="42" height="48" rx="4" fill="#59351e"/>
-              <polygon points="155,146 22,290 288,290" fill="#0d3126"/>
-              <polygon points="155,92 46,216 264,216" fill="#113d30"/>
-              <polygon points="155,40 76,148 234,148" fill="#174d3d"/>
-            </svg>
-          </div>
-
-          <!-- Giant Christmas Tree Front Layer + Ornaments (Z: 102px) -->
-          <div class="pop-layer" style="left:50%; bottom:96px; width:276px; height:330px; margin-left:-138px; --pz:102px;">
-            <svg viewBox="0 0 276 330" width="100%" height="100%">
-              <polygon points="138,148 16,286 260,286" fill="#154a3a"/>
-              <polygon points="138,94 40,210 236,210" fill="#1d5f4a"/>
-              <polygon points="138,40 70,144 206,144" fill="#26775c"/>
-              <path d="M86 118 Q138 144 190 118" fill="none" stroke="#f7dc7d" stroke-width="3.5" stroke-linecap="round"/>
-              <path d="M60 182 Q138 212 216 182" fill="none" stroke="#f7dc7d" stroke-width="4" stroke-linecap="round"/>
-              <path d="M36 250 Q138 286 240 250" fill="none" stroke="#f7dc7d" stroke-width="4.5" stroke-linecap="round"/>
-              <circle cx="114" cy="114" r="7" fill="#d93848" class="twinkle"/>
-              <circle cx="162" cy="122" r="6.5" fill="#ffe17d" class="twinkle tw-1"/>
-              <circle cx="86" cy="180" r="8" fill="#ffe17d" class="twinkle tw-2"/>
-              <circle cx="140" cy="192" r="8.5" fill="#d93848" class="twinkle tw-3"/>
-              <circle cx="190" cy="174" r="7.5" fill="#fff0b5" class="twinkle"/>
-              <circle cx="68" cy="248" r="9" fill="#d93848" class="twinkle tw-1"/>
-              <circle cx="118" cy="262" r="8" fill="#ffe17d" class="twinkle tw-2"/>
-              <circle cx="172" cy="260" r="9" fill="#d93848" class="twinkle tw-3"/>
-              <circle cx="212" cy="244" r="8" fill="#ffe17d" class="twinkle"/>
-            </svg>
-          </div>
-
-          <!-- Star Crown (Z: 128px) -->
-          <div class="pop-layer" style="left:50%; bottom:370px; width:96px; height:96px; margin-left:-48px; --pz:128px;">
-            <svg viewBox="0 0 96 96" width="100%" height="100%">
-              <polygon points="48,6 58,34 88,36 64,54 72,84 48,66 24,84 32,54 8,36 38,34" fill="#ffd95a" stroke="#fff7cc" stroke-width="2" class="twinkle"/>
-              <circle cx="48" cy="48" r="8" fill="#fffde6"/>
-            </svg>
-          </div>
-
-          <!-- Foreground Gifts (Z: 138px) -->
-          <div class="pop-layer" style="left:50%; bottom:84px; width:410px; height:84px; margin-left:-205px; --pz:138px;">
-            <svg viewBox="0 0 410 84" width="100%" height="100%">
-              <rect x="24" y="28" width="64" height="50" rx="4" fill="#8f1824"/>
-              <rect x="50" y="28" width="12" height="50" fill="#f3cb57"/>
-              <rect x="24" y="48" width="64" height="10" fill="#f3cb57"/>
-              <rect x="98" y="42" width="46" height="36" rx="4" fill="#e5be58"/>
-              <rect x="117" y="42" width="8" height="36" fill="#8f1824"/>
-              <rect x="270" y="26" width="66" height="52" rx="4" fill="#1b5944"/>
-              <rect x="297" y="26" width="12" height="52" fill="#f7e29c"/>
-              <rect x="270" y="48" width="66" height="10" fill="#f7e29c"/>
-              <rect x="346" y="40" width="44" height="38" rx="4" fill="#fdf6e7" stroke="#c89f3c" stroke-width="2"/>
-              <rect x="364" y="40" width="8" height="38" fill="#b32631"/>
-            </svg>
-          </div>
-        </div>
-
-        <!-- =========================================================
-             POP-UP DIORAMA 2: DESA MUSIM DINGIN & KERETA SANTA
-             (Active when currentView == 2)
-        ========================================================= -->
-        <div id="popup-2" class="spread-popup">
-          <!-- Sky & Mountains Backdrop (Z: 18px) -->
-          <div class="pop-layer" style="left:50%; bottom:116px; width:756px; height:280px; margin-left:-378px; --pz:18px;">
-            <svg viewBox="0 0 756 280" width="100%" height="100%">
-              <path d="M10 280 L10 112 Q378 -16 746 112 L746 280 Z" fill="#132945"/>
-              <circle cx="378" cy="92" r="52" fill="#fff5cf"/>
-              <circle cx="110" cy="108" r="2.2" fill="#fff" class="twinkle"/>
-              <circle cx="212" cy="68" r="2.8" fill="#fff" class="twinkle tw-1"/>
-              <circle cx="296" cy="50" r="2" fill="#fff" class="twinkle tw-2"/>
-              <circle cx="476" cy="58" r="2.5" fill="#fff" class="twinkle tw-3"/>
-              <circle cx="584" cy="80" r="2" fill="#fff" class="twinkle"/>
-              <circle cx="658" cy="118" r="2.5" fill="#fff" class="twinkle tw-1"/>
-              <polygon points="0,280 116,120 248,280" fill="#2b4561"/>
-              <polygon points="116,120 80,170 116,160 152,170" fill="#eef5fc"/>
-              <polygon points="180,280 310,136 446,280" fill="#223a54"/>
-              <polygon points="310,136 274,174 310,164 346,174" fill="#eef5fc"/>
-              <polygon points="392,280 532,126 680,280" fill="#2b4561"/>
-              <polygon points="532,126 496,172 532,162 568,172" fill="#eef5fc"/>
-              <polygon points="598,280 718,148 756,280" fill="#223a54"/>
-            </svg>
-          </div>
-
-          <!-- Midground Pine Trees & Village Church (Z: 56px) -->
-          <div class="pop-layer" style="left:50%; bottom:108px; width:620px; height:200px; margin-left:-310px; --pz:56px;">
-            <svg viewBox="0 0 620 200" width="100%" height="100%">
-              <polygon points="54,96 20,188 88,188" fill="#174538"/>
-              <polygon points="104,76 68,188 140,188" fill="#1f5a49"/>
-              <polygon points="516,76 480,188 552,188" fill="#1f5a49"/>
-              <polygon points="566,96 532,188 600,188" fill="#174538"/>
-              <polygon points="274,102 310,16 346,102" fill="#3a2926"/>
-              <line x1="310" y1="2" x2="310" y2="20" stroke="#f3cb57" stroke-width="3"/>
-              <line x1="303" y1="9" x2="317" y2="9" stroke="#f3cb57" stroke-width="3"/>
-              <rect x="262" y="100" width="96" height="90" fill="#f2e6d0" stroke="#c8b391" stroke-width="2"/>
-              <path d="M294 170 L294 128 Q310 108 326 128 L326 170 Z" fill="#ffd966"/>
-            </svg>
-          </div>
-
-          <!-- Flying Santa Sleigh across the Moon (Z: 92px) -->
-          <div class="pop-layer" style="left:50%; bottom:274px; width:300px; height:90px; margin-left:-150px; --pz:92px;">
-            <svg viewBox="0 0 300 90" width="100%" height="100%">
-              <path d="M36 58 L88 58 C102 58 108 44 98 38 L88 38 L80 48 L40 48 Z" fill="#8f1824"/>
-              <path d="M32 64 L104 64 C112 64 116 54 110 50" fill="none" stroke="#f3cb57" stroke-width="3" stroke-linecap="round"/>
-              <circle cx="60" cy="34" r="7" fill="#fff"/>
-              <polygon points="52,32 60,18 68,32" fill="#d93848"/>
-              <path d="M104 48 Q140 44 178 42" fill="none" stroke="#f3cb57" stroke-width="1.5"/>
-              <g transform="translate(178, 22)">
-                <ellipse cx="26" cy="24" rx="16" ry="8" fill="#6b4423"/>
-                <rect x="14" y="28" width="4" height="16" fill="#6b4423"/>
-                <rect x="34" y="28" width="4" height="16" fill="#6b4423"/>
-                <rect x="36" y="10" width="7" height="16" rx="3" fill="#6b4423"/>
-                <circle cx="48" cy="14" r="3.5" fill="#ff3b47" class="twinkle"/>
-                <path d="M38 10 L32 0 M38 10 L44 0" stroke="#e5c07b" stroke-width="2" stroke-linecap="round"/>
-              </g>
-            </svg>
-          </div>
-
-          <!-- Foreground Cottages (Z: 122px) -->
-          <div class="pop-layer" style="left:50%; bottom:96px; width:690px; height:140px; margin-left:-345px; --pz:122px;">
-            <svg viewBox="0 0 690 140" width="100%" height="100%">
-              <rect x="126" y="26" width="14" height="32" fill="#5e362c"/>
-              <rect x="64" y="66" width="102" height="64" fill="#7c4734"/>
-              <polygon points="52,70 115,26 178,70" fill="#ffffff"/>
-              <rect x="80" y="84" width="22" height="22" rx="2" fill="#ffcf6b"/>
-              <rect x="124" y="84" width="24" height="46" rx="2" fill="#49261b"/>
-
-              <rect x="550" y="26" width="14" height="32" fill="#5e362c"/>
-              <rect x="524" y="66" width="102" height="64" fill="#6b3d2e"/>
-              <polygon points="512,70 575,26 638,70" fill="#ffffff"/>
-              <rect x="540" y="84" width="24" height="46" rx="2" fill="#49261b"/>
-              <rect x="584" y="84" width="22" height="22" rx="2" fill="#ffcf6b"/>
-            </svg>
-          </div>
-        </div>
-
-        <!-- =========================================================
-             POP-UP DIORAMA 3: GAPURA LENTERA EMAS & KARTU UCAPAN
-             (Active when currentView == 3)
-        ========================================================= -->
-        <div id="popup-3" class="spread-popup">
-          <!-- Golden Cathedral Arch (Z: 24px) -->
-          <div class="pop-layer" style="left:50%; bottom:110px; width:710px; height:335px; margin-left:-355px; --pz:24px;">
-            <svg viewBox="0 0 710 335" width="100%" height="100%">
-              <path d="M52 335 L52 166 Q355 -38 658 166 L658 335" fill="none" stroke="#d8aa38" stroke-width="18"/>
-              <path d="M80 335 L80 176 Q355 4 630 176 L630 335" fill="none" stroke="#1b5441" stroke-width="12"/>
-              <circle cx="192" cy="106" r="6" fill="#d93848"/>
-              <circle cx="204" cy="102" r="5" fill="#d93848"/>
-              <circle cx="506" cy="102" r="5" fill="#d93848"/>
-              <circle cx="518" cy="106" r="6" fill="#d93848"/>
-              <polygon points="355,14 363,38 389,40 368,54 374,78 355,64 336,78 342,54 321,40 347,38" fill="#ffe17d" class="twinkle"/>
-            </svg>
-          </div>
-
-          <!-- Hanging Warm Lanterns (Z: 74px) -->
-          <div class="pop-layer" style="left:50%; bottom:242px; width:560px; height:140px; margin-left:-280px; --pz:74px;">
-            <svg viewBox="0 0 560 140" width="100%" height="100%">
-              <line x1="88" y1="0" x2="88" y2="52" stroke="#e0b341" stroke-width="2"/>
-              <rect x="66" y="52" width="44" height="56" rx="10" fill="#ffe17d" stroke="#b88725" stroke-width="3"/>
-              <line x1="472" y1="0" x2="472" y2="52" stroke="#e0b341" stroke-width="2"/>
-              <rect x="450" y="52" width="44" height="56" rx="10" fill="#ffe17d" stroke="#b88725" stroke-width="3"/>
-            </svg>
-          </div>
-
-          <!-- Interactive Greeting Card Plaque (Z: 112px) -->
-          <div class="pop-layer pop-interactive" style="left:50%; bottom:90px; width:390px; margin-left:-195px; --pz:112px;">
-            <div class="greeting-card">
-              <div class="script-font" style="font-size:32px; color:#6b0f1a; line-height:1;">Pesan Malam Natal</div>
-              <p style="margin:8px 0 0; font-size:12.5px; line-height:1.5; color:#5c4637;">
-                “Semoga damai, kesehatan, dan kebahagiaan Malam Natal selalu menyertai langkahmu menuju Tahun Baru 2027.”
-              </p>
-
-              <div class="form-grid ui-font">
-                <div>
-                  <label for="inputRecipient" class="form-label">Untuk:</label>
-                  <input id="inputRecipient" class="form-input" type="text" maxlength="28" value="Sahabat Tercinta" />
-                </div>
-                <div>
-                  <label for="inputSender" class="form-label">Dari:</label>
-                  <input id="inputSender" class="form-input" type="text" maxlength="28" value="Keluarga Kami" />
-                </div>
+              <div class="cover-title-block">
+                <h1 class="cover-title">
+                  <span class="word-selamat">Selamat</span>
+                  <span class="word-natal">Malam Natal</span>
+                </h1>
+                <p class="cover-subtitle">Kartu Ucapan Interaktif</p>
               </div>
 
-              <div class="ui-font" style="display:flex; justify-content:center; gap:8px; margin-top:14px;">
-                <button id="copyBtn" class="btn-maroon" type="button">Salin Ucapan</button>
+              <button id="openBtn" class="cover-btn ui-font" type="button">BUKA BUKU &rarr;</button>
+            </div>
+          </div>
+          <div class="sheet-face sheet-back"></div>
+        </div>
+
+        <!-- SHEET 1: PAGE 2 — MALAM PENUH DAMAI -->
+        <div class="sheet" data-sheet="1">
+          <div class="sheet-face sheet-front">
+            <div class="page-cream">
+              <div class="art-area">
+                <svg viewBox="0 0 400 280" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+                  <!-- Cozy Room Backdrop -->
+                  <rect width="400" height="280" fill="#efe4ce"/>
+                  <rect y="236" width="400" height="44" fill="#d7c29f"/>
+
+                  <!-- Arched Snowy Window -->
+                  <path d="M144 176 L144 92 Q200 26 256 92 L256 176 Z" fill="#102542" stroke="#8a633b" stroke-width="6"/>
+                  <line x1="200" y1="54" x2="200" y2="176" stroke="#8a633b" stroke-width="3.5"/>
+                  <line x1="144" y1="120" x2="256" y2="120" stroke="#8a633b" stroke-width="3.5"/>
+                  <circle cx="174" cy="88" r="2" fill="#ffffff"/>
+                  <circle cx="228" cy="96" r="1.8" fill="#fff2be"/>
+                  <circle cx="164" cy="144" r="1.8" fill="#ffffff"/>
+
+                  <!-- Fireplace on the Left -->
+                  <rect x="18" y="132" width="108" height="108" fill="#8f7e6c"/>
+                  <rect x="10" y="122" width="124" height="13" rx="3" fill="#6b3e26"/>
+                  <path d="M40 240 L40 182 Q72 158 104 182 L104 240 Z" fill="#23120e"/>
+                  <path d="M56 240 Q64 204 72 188 Q80 204 88 240 Z" fill="#f07222"/>
+                  <path d="M64 240 Q68 218 72 206 Q76 218 80 240 Z" fill="#ffd859"/>
+                  <path d="M36 135 L48 135 L48 156 L42 156 L42 150 L36 150 Z" fill="#b32631"/>
+                  <rect x="36" y="133" width="12" height="5" fill="#faf6ed"/>
+                  <path d="M96 135 L108 135 L108 156 L102 156 L102 150 L96 150 Z" fill="#1b5944"/>
+                  <rect x="96" y="133" width="12" height="5" fill="#faf6ed"/>
+
+                  <!-- Red Armchair & Glowing Lamp on the Right -->
+                  <rect x="366" y="114" width="4" height="128" fill="#b88725"/>
+                  <path d="M348 120 L388 120 L382 96 L354 96 Z" fill="#ffe17d"/>
+                  <rect x="292" y="160" width="76" height="50" rx="11" fill="#7c1421"/>
+                  <rect x="284" y="188" width="92" height="34" rx="7" fill="#9e1f2d"/>
+                  <rect x="296" y="222" width="7" height="22" rx="2" fill="#4f2c1b"/>
+                  <rect x="357" y="222" width="7" height="22" rx="2" fill="#4f2c1b"/>
+
+                  <!-- Giant Decorated Christmas Tree in Center -->
+                  <rect x="187" y="212" width="26" height="34" fill="#5b341c"/>
+                  <polygon points="200,98 120,216 280,216" fill="#154b39"/>
+                  <polygon points="200,66 136,166 264,166" fill="#1d614a"/>
+                  <polygon points="200,36 154,118 246,118" fill="#27795e"/>
+                  <path d="M166 96 Q200 114 234 96" fill="none" stroke="#e8c468" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M148 148 Q200 170 252 148" fill="none" stroke="#e8c468" stroke-width="2.6" stroke-linecap="round"/>
+                  <path d="M130 194 Q200 218 270 194" fill="none" stroke="#e8c468" stroke-width="2.8" stroke-linecap="round"/>
+                  <circle cx="182" cy="118" r="4.2" fill="#d93848"/>
+                  <circle cx="218" cy="126" r="4.2" fill="#ffe17d"/>
+                  <circle cx="168" cy="164" r="4.8" fill="#ffe17d"/>
+                  <circle cx="202" cy="158" r="4.2" fill="#d93848"/>
+                  <circle cx="234" cy="174" r="4.8" fill="#d93848"/>
+                  <circle cx="156" cy="200" r="4.2" fill="#fff2be"/>
+                  <circle cx="244" cy="200" r="4.2" fill="#ffe17d"/>
+                  <polygon points="200,10 205,25 220,27 208,36 211,50 200,42 189,50 192,36 180,27 195,25" fill="#ffd95a"/>
+
+                  <!-- Wrapped Gifts -->
+                  <rect x="138" y="224" width="30" height="30" rx="3" fill="#8f1824"/>
+                  <rect x="150" y="224" width="6" height="30" fill="#e8c468"/>
+                  <rect x="232" y="228" width="32" height="26" rx="3" fill="#1b5944"/>
+                  <rect x="245" y="228" width="6" height="26" fill="#f7e3a1"/>
+                  <rect x="172" y="232" width="24" height="22" rx="3" fill="#d4a02d"/>
+                  <rect x="181" y="232" width="6" height="22" fill="#6e141c"/>
+                </svg>
+              </div>
+              <div class="text-area">
+                <h2 class="page-heading">Malam Penuh Damai</h2>
+                <p class="page-message">
+                  Di bawah cahaya pohon Natal yang hangat, semoga sukacita, kedamaian, dan kehangatan memenuhi rumahmu malam ini.
+                </p>
+                <div class="meta-tags ui-font">
+                  Untuk: <strong class="recipient-display">Sahabat Tercinta</strong> &bull; Dari: <strong class="sender-display">Keluarga Kami</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="sheet-face sheet-back"></div>
+        </div>
+
+        <!-- SHEET 2: PAGE 3 — HARAPAN & SUKACITA -->
+        <div class="sheet" data-sheet="2">
+          <div class="sheet-face sheet-front">
+            <div class="page-cream">
+              <div class="art-area">
+                <svg viewBox="0 0 400 280" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+                  <!-- Deep Night Sky -->
+                  <rect width="400" height="280" fill="#0d1e38"/>
+                  <circle cx="44" cy="36" r="2" fill="#ffffff"/>
+                  <circle cx="92" cy="24" r="1.6" fill="#fff2be"/>
+                  <circle cx="144" cy="52" r="1.5" fill="#ffffff"/>
+                  <circle cx="282" cy="34" r="2" fill="#ffffff"/>
+                  <circle cx="336" cy="56" r="1.6" fill="#fff2be"/>
+                  <circle cx="372" cy="28" r="1.8" fill="#ffffff"/>
+
+                  <!-- Full Moon -->
+                  <circle cx="200" cy="92" r="54" fill="rgba(255, 245, 207, 0.14)"/>
+                  <circle cx="200" cy="92" r="42" fill="#fff5cf"/>
+
+                  <!-- Santa's Sleigh Silhouette -->
+                  <g transform="translate(142, 68)">
+                    <path d="M8 28 L42 28 C50 28 54 18 46 14 L36 14 L30 22 L12 22 Z" fill="#102138"/>
+                    <path d="M4 33 L50 33" stroke="#e8c468" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="22" cy="12" r="4.2" fill="#102138"/>
+                    <polygon points="18,10 22,0 27,10" fill="#9e1f2d"/>
+                    <line x1="50" y1="20" x2="78" y2="17" stroke="#e8c468" stroke-width="1.3"/>
+                    <ellipse cx="92" cy="19" rx="11" ry="5.5" fill="#102138"/>
+                    <rect x="98" y="7" width="4.2" height="12" rx="2" fill="#102138"/>
+                    <circle cx="105" cy="10" r="2.2" fill="#e03a48"/>
+                    <path d="M99 7 L96 1 M101 7 L105 1" stroke="#102138" stroke-width="1.3" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- Distant Snowy Mountains -->
+                  <polygon points="0,242 98,128 212,242" fill="#1c3554"/>
+                  <polygon points="98,128 70,162 98,152 126,162" fill="#e6eff9"/>
+                  <polygon points="174,242 298,122 400,242" fill="#182e4a"/>
+                  <polygon points="298,122 268,158 298,148 328,158" fill="#dce8f5"/>
+
+                  <!-- Snow Ground -->
+                  <path d="M0 280 L0 224 Q124 196 236 220 Q322 238 400 214 L400 280 Z" fill="#f7fbff"/>
+
+                  <!-- Pine Trees -->
+                  <polygon points="20,242 38,182 56,242" fill="#154b39"/>
+                  <polygon points="26,216 38,182 50,216" fill="#eaf4fc"/>
+                  <polygon points="344,240 362,178 380,240" fill="#154b39"/>
+                  <polygon points="350,214 362,178 374,214" fill="#eaf4fc"/>
+
+                  <!-- Left Snow-Covered Cabin -->
+                  <g transform="translate(80, 188)">
+                    <rect x="6" y="22" width="80" height="46" fill="#7c4734"/>
+                    <polygon points="-4,26 46,-8 96,26" fill="#ffffff"/>
+                    <rect x="18" y="34" width="18" height="15" rx="2" fill="#ffcf6b"/>
+                    <rect x="52" y="32" width="18" height="36" rx="2" fill="#49261b"/>
+                  </g>
+
+                  <!-- Right Snow-Covered Cabin -->
+                  <g transform="translate(216, 192)">
+                    <rect x="6" y="22" width="80" height="46" fill="#6b3d2e"/>
+                    <polygon points="-4,26 46,-8 96,26" fill="#ffffff"/>
+                    <rect x="18" y="32" width="18" height="36" rx="2" fill="#49261b"/>
+                    <rect x="52" y="34" width="18" height="15" rx="2" fill="#ffcf6b"/>
+                  </g>
+                </svg>
+              </div>
+              <div class="text-area">
+                <h2 class="page-heading">Harapan &amp; Sukacita</h2>
+                <p class="page-message">
+                  Semoga bintang Malam Natal membawa harapan baru, kesehatan, dan kebahagiaan untukmu di tahun yang akan datang.
+                </p>
               </div>
             </div>
           </div>
+          <div class="sheet-face sheet-back"></div>
+        </div>
+
+        <!-- SHEET 3: PAGE 4 — PERSONALISASI & SALIN UCAPAN -->
+        <div class="sheet" data-sheet="3">
+          <div class="sheet-face sheet-front">
+            <div class="page-cream">
+              <div class="art-area compact">
+                <svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+                  <rect width="400" height="220" fill="#113d30"/>
+                  <circle cx="48" cy="36" r="2" fill="#fff2be"/>
+                  <circle cx="352" cy="42" r="2.2" fill="#fff2be"/>
+                  <circle cx="112" cy="24" r="1.6" fill="#e8c468"/>
+                  <circle cx="290" cy="26" r="1.8" fill="#e8c468"/>
+
+                  <!-- Golden Archway -->
+                  <path d="M52 220 L52 112 Q200 -8 348 112 L348 220" fill="none" stroke="#e8c468" stroke-width="11"/>
+                  <!-- Evergreen Garland -->
+                  <path d="M72 220 L72 122 Q200 18 328 122 L328 220" fill="none" stroke="#1e6b52" stroke-width="13"/>
+                  <path d="M72 220 L72 122 Q200 18 328 122 L328 220" fill="none" stroke="#e8c468" stroke-width="1.8" stroke-dasharray="6 8"/>
+
+                  <!-- Red Ornaments -->
+                  <circle cx="110" cy="88" r="5.5" fill="#d93848"/>
+                  <circle cx="156" cy="58" r="5.5" fill="#d93848"/>
+                  <circle cx="244" cy="58" r="5.5" fill="#d93848"/>
+                  <circle cx="290" cy="88" r="5.5" fill="#d93848"/>
+
+                  <!-- Center Star -->
+                  <polygon points="200,16 205,31 220,33 208,42 211,56 200,48 189,56 192,42 180,33 195,31" fill="#ffd95a"/>
+
+                  <!-- Golden Lanterns -->
+                  <line x1="122" y1="82" x2="122" y2="118" stroke="#e8c468" stroke-width="2"/>
+                  <rect x="106" y="118" width="32" height="40" rx="6" fill="#ffe17d" stroke="#b88725" stroke-width="2.2"/>
+                  <line x1="278" y1="82" x2="278" y2="118" stroke="#e8c468" stroke-width="2"/>
+                  <rect x="262" y="118" width="32" height="40" rx="6" fill="#ffe17d" stroke="#b88725" stroke-width="2.2"/>
+                  <line x1="200" y1="56" x2="200" y2="94" stroke="#e8c468" stroke-width="2"/>
+                  <rect x="182" y="94" width="36" height="44" rx="7" fill="#ffe89c" stroke="#b88725" stroke-width="2.2"/>
+                </svg>
+              </div>
+              <div class="text-area ui-font">
+                <h2 class="page-heading" style="font-family: 'Playfair Display', Georgia, serif;">Salam Hangat</h2>
+                <div class="form-wrap">
+                  <div class="form-grid">
+                    <div>
+                      <label class="field-label" for="inputRecipient">Untuk:</label>
+                      <input id="inputRecipient" class="field-input" type="text" maxlength="32" value="Sahabat Tercinta" />
+                    </div>
+                    <div>
+                      <label class="field-label" for="inputSender">Dari:</label>
+                      <input id="inputSender" class="field-input" type="text" maxlength="32" value="Keluarga Kami" />
+                    </div>
+                  </div>
+                  <p class="live-quote">
+                    “Selamat Malam Natal 2026 untuk <strong class="recipient-display">Sahabat Tercinta</strong>! Semoga damai dan sukacita selalu menyertai. Salam hangat dari <strong class="sender-display">Keluarga Kami</strong>.”
+                  </p>
+                  <div class="btn-row">
+                    <button id="copyBtn" class="action-btn action-copy" type="button">Salin Ucapan</button>
+                    <button id="homeBtn" class="action-btn action-home" type="button">Kembali ke Sampul</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="sheet-face sheet-back"></div>
         </div>
 
       </div>
@@ -950,23 +856,25 @@
   </main>
 
   <!-- Bottom Navigation Bar -->
-  <nav class="nav-bar ui-font" aria-label="Navigasi Halaman Buku">
-    <button id="prevBtn" class="nav-btn nav-prev" type="button">← Sebelumnya</button>
-    <div class="dots">
-      <button class="dot active" data-target="0" type="button" aria-label="Sampul"></button>
-      <button class="dot" data-target="1" type="button" aria-label="Bukaan 1"></button>
-      <button class="dot" data-target="2" type="button" aria-label="Bukaan 2"></button>
-      <button class="dot" data-target="3" type="button" aria-label="Bukaan 3"></button>
-    </div>
-    <button id="nextBtn" class="nav-btn nav-next" type="button">Berikutnya →</button>
-  </nav>
+  <div class="nav-wrap ui-font">
+    <div class="nav-hint">Geser atau ketuk sisi kiri/kanan halaman</div>
+    <nav class="nav-bar" aria-label="Navigasi Halaman">
+      <button id="prevBtn" class="nav-btn nav-prev" type="button">&larr; Sebelumnya</button>
+      <div class="dots">
+        <button class="dot active" data-target="0" type="button" aria-label="Halaman 1: Sampul"></button>
+        <button class="dot" data-target="1" type="button" aria-label="Halaman 2: Malam Penuh Damai"></button>
+        <button class="dot" data-target="2" type="button" aria-label="Halaman 3: Harapan &amp; Sukacita"></button>
+        <button class="dot" data-target="3" type="button" aria-label="Halaman 4: Salam Hangat"></button>
+      </div>
+      <button id="nextBtn" class="nav-btn nav-next" type="button">Berikutnya &rarr;</button>
+    </nav>
+  </div>
 
-  <!-- Copy Toast -->
-  <div id="toast" class="toast ui-font">Ucapan berhasil disalin! ✦</div>
+  <div id="toast" class="toast ui-font">Ucapan berhasil disalin!</div>
 
   <script>
     /* =========================================================
-       1. LIGHTWEIGHT DPI-AWARE FALLING SNOW CANVAS
+       1. FALLING SNOW CANVAS
     ========================================================= */
     const snowCanvas = document.getElementById('snowCanvas');
     const snowCtx = snowCanvas.getContext('2d');
@@ -977,14 +885,14 @@
       snowCanvas.width = Math.floor(window.innerWidth * dpr);
       snowCanvas.height = Math.floor(window.innerHeight * dpr);
       snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.min(95, Math.floor(window.innerWidth / 12));
+      const count = Math.min(65, Math.floor(window.innerWidth / 14));
       flakes = Array.from({ length: count }, () => ({
         x: Math.random() * window.innerWidth,
         y: Math.random() * window.innerHeight,
-        r: Math.random() * 2.4 + 0.8,
-        vy: Math.random() * 0.85 + 0.3,
-        vx: (Math.random() - 0.5) * 0.4,
-        o: Math.random() * 0.5 + 0.25
+        r: Math.random() * 1.9 + 0.8,
+        vy: Math.random() * 0.65 + 0.22,
+        vx: (Math.random() - 0.5) * 0.22,
+        o: Math.random() * 0.45 + 0.2
       }));
     }
 
@@ -998,7 +906,7 @@
         snowCtx.fillStyle = `rgba(255, 250, 240, ${f.o})`;
         snowCtx.fill();
         f.y += f.vy;
-        f.x += f.vx + Math.sin(f.y * 0.012) * 0.18;
+        f.x += f.vx + Math.sin(f.y * 0.012) * 0.1;
         if (f.y > h + 6) {
           f.y = -6;
           f.x = Math.random() * w;
@@ -1012,205 +920,252 @@
     drawSnow();
 
     /* =========================================================
-       2. RESPONSIVE SCALING & LERPED 3D PARALLAX (rAF)
+       2. TRUE PORTRAIT FLIP BOOK ENGINE (requestAnimationFrame)
+          - Only the paper sheet flips around the left spine.
+          - All SVG illustrations inside pages stay 100% flat/static.
     ========================================================= */
-    const bookScale = document.getElementById('bookScale');
-    const rootStyle = document.documentElement.style;
-
-    let currentView = 0; // 0 = Cover, 1 = Spread 1, 2 = Spread 2, 3 = Spread 3
-    let targetRx = 14, targetRy = 0;
-    let curRx = 14, curRy = 0;
-
-    function updateBookScale() {
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const s = Math.min(1, (vw - 24) / 880, (vh - 135) / 560);
-      bookScale.style.transform = `translate3d(0,0,0) scale(${Math.max(0.36, s).toFixed(3)})`;
-    }
-    window.addEventListener('resize', updateBookScale);
-    updateBookScale();
-
-    window.addEventListener('pointermove', (e) => {
-      if (isDragging) return;
-      const nx = (e.clientX / window.innerWidth) * 2 - 1;
-      const ny = (e.clientY / window.innerHeight) * 2 - 1;
-      targetRy = nx * 9;
-      targetRx = (currentView === 0 ? 8 : 16) - ny * 6;
-    });
-
-    function parallaxLoop() {
-      curRx += (targetRx - curRx) * 0.08;
-      curRy += (targetRy - curRy) * 0.08;
-      rootStyle.setProperty('--cam-rx', `${curRx.toFixed(2)}deg`);
-      rootStyle.setProperty('--cam-ry', `${curRy.toFixed(2)}deg`);
-      requestAnimationFrame(parallaxLoop);
-    }
-    parallaxLoop();
-
-    /* =========================================================
-       3. REAL-TIME POINTER DRAG / SLIDE PAGE FLIPPING ENGINE
-       - Right-to-left drag lifts active right sheet (0 -> -180deg)
-       - Left-to-right drag lifts previous left sheet (-180 -> 0deg)
-       - Pop-up 3D layers scale proportionally (0..1) during drag
-    ========================================================= */
-    const stage = document.getElementById('stage');
-    const sheets = [
-      document.getElementById('sheet-0'),
-      document.getElementById('sheet-1'),
-      document.getElementById('sheet-2')
-    ];
-    const popups = [
-      document.getElementById('popup-1'),
-      document.getElementById('popup-2'),
-      document.getElementById('popup-3')
-    ];
+    const bookWrapper = document.getElementById('bookWrapper');
+    const sheets = Array.from(document.querySelectorAll('.sheet'));
     const prevBtn = document.getElementById('prevBtn');
     const nextBtn = document.getElementById('nextBtn');
+    const openBtn = document.getElementById('openBtn');
+    const homeBtn = document.getElementById('homeBtn');
     const dots = Array.from(document.querySelectorAll('.dot'));
 
-    let isDragging = false;
-    let dragDir = 0; // 1 = flipping forward (next), -1 = flipping backward (prev)
-    let startX = 0;
-    let startTime = 0;
-    let dragProgress = 0;
+    const maxPage = sheets.length - 1;
+    let current = 0; // active visible page index (0..3)
+    let animId = null;
 
-    function syncZIndexes(activeSheetIndex = -1) {
-      sheets.forEach((sh, i) => {
-        if (i === activeSheetIndex) {
-          sh.style.zIndex = 40;
-        } else if (i < currentView) {
-          sh.style.zIndex = 10 + i;
+    // Each sheet i has angle: 0deg (unturned on right) or -180deg (turned to left)
+    const sheetAngles = sheets.map(() => 0);
+
+    function applyTransforms(activeFlipIdx = -1) {
+      sheets.forEach((sheet, i) => {
+        const angle = sheetAngles[i];
+        sheet.style.transform = `rotateY(${angle}deg)`;
+        if (i === activeFlipIdx) {
+          sheet.style.zIndex = 25;
+        } else if (angle <= -90) {
+          // Turned sheets stack left-to-right (higher index on top)
+          sheet.style.zIndex = 1 + i;
         } else {
-          sh.style.zIndex = 30 - i;
+          // Unturned sheets stack right-to-left (lower index on top)
+          sheet.style.zIndex = 15 - i;
         }
       });
     }
 
-    function applyState(animate = true) {
-      sheets.forEach((sh, i) => {
-        sh.classList.toggle('animating', animate);
-        const angle = i < currentView ? -180 : 0;
-        sh.style.transform = `translate3d(0, 0, ${i < currentView ? i : (2 - i)}px) rotateY(${angle}deg)`;
-      });
-      popups.forEach((p, i) => {
-        const isActive = (i + 1) === currentView;
-        p.style.transition = animate ? 'opacity 0.25s ease' : 'none';
-        p.style.setProperty('--pop', isActive ? '1' : '0');
-        p.style.pointerEvents = isActive ? 'auto' : 'none';
-        p.style.zIndex = isActive ? 35 : 5;
-      });
-      syncZIndexes();
-      prevBtn.disabled = currentView === 0;
-      nextBtn.disabled = currentView === 3;
-      dots.forEach((d, i) => d.classList.toggle('active', i === currentView));
-      targetRx = currentView === 0 ? 8 : 16;
+    function updateNavUI() {
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === maxPage;
+      dots.forEach((d, i) => d.classList.toggle('active', i === current));
     }
 
-    function goToView(v) {
-      currentView = Math.max(0, Math.min(3, v));
-      if (currentView > 0) startMusicOnce();
-      applyState(true);
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     }
 
-    // Pointer Events for real-time book page dragging
-    stage.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('input, button, select, .greeting-card')) return;
-      isDragging = true;
-      startX = e.clientX;
-      startTime = performance.now();
+    function animateSheet(sheetIdx, targetAngle, duration = 520, onDone) {
+      if (animId) cancelAnimationFrame(animId);
+      const startAngle = sheetAngles[sheetIdx];
+      const delta = targetAngle - startAngle;
+      if (Math.abs(delta) < 0.1) {
+        sheetAngles[sheetIdx] = targetAngle;
+        applyTransforms();
+        if (onDone) onDone();
+        return;
+      }
+      const startTime = performance.now();
+
+      function step(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const eased = easeInOutCubic(t);
+        sheetAngles[sheetIdx] = startAngle + delta * eased;
+        applyTransforms(sheetIdx);
+        if (t < 1) {
+          animId = requestAnimationFrame(step);
+        } else {
+          animId = null;
+          sheetAngles[sheetIdx] = targetAngle;
+          applyTransforms();
+          if (onDone) onDone();
+        }
+      }
+      animId = requestAnimationFrame(step);
+    }
+
+    function goToPage(targetIdx) {
+      const target = Math.max(0, Math.min(maxPage, targetIdx));
+      if (target === current) return;
+      if (target > 0) startMusicOnce();
+
+      if (target > current) {
+        // Flip forward one sheet at a time
+        if (target - current === 1) {
+          const sheetToFlip = current;
+          current = target;
+          updateNavUI();
+          animateSheet(sheetToFlip, -180, 520);
+        } else {
+          for (let i = current; i < target - 1; i++) sheetAngles[i] = -180;
+          const lastSheet = target - 1;
+          current = target;
+          updateNavUI();
+          applyTransforms(lastSheet);
+          animateSheet(lastSheet, -180, 520);
+        }
+      } else {
+        // Flip backward
+        if (current - target === 1) {
+          const sheetToFlip = current - 1;
+          current = target;
+          updateNavUI();
+          animateSheet(sheetToFlip, 0, 520);
+        } else {
+          for (let i = current - 1; i > target; i--) sheetAngles[i] = 0;
+          const lastSheet = target;
+          current = target;
+          updateNavUI();
+          applyTransforms(lastSheet);
+          animateSheet(lastSheet, 0, 520);
+        }
+      }
+    }
+
+    // Pointer Events: Clean separation of Drag (real-time rotateY) vs Tap (<= 12px)
+    let isPointerDown = false;
+    let isDragging = false;
+    let dragDir = 0; // 1 = forward, -1 = backward
+    let dragSheetIdx = -1;
+    let startX = 0;
+    let startY = 0;
+
+    bookWrapper.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('input, button, select')) return;
+      if (animId) {
+        cancelAnimationFrame(animId);
+        animId = null;
+      }
+      isPointerDown = true;
+      isDragging = false;
       dragDir = 0;
-      dragProgress = 0;
+      dragSheetIdx = -1;
+      startX = e.clientX;
+      startY = e.clientY;
     });
 
     window.addEventListener('pointermove', (e) => {
-      if (!isDragging) return;
+      if (!isPointerDown) return;
       const dx = e.clientX - startX;
-      const dragWidth = Math.min(360, window.innerWidth * 0.62);
+      const dy = e.clientY - startY;
 
-      if (dragDir === 0 && Math.abs(dx) > 6) {
-        if (dx < 0 && currentView < 3) dragDir = 1;
-        else if (dx > 0 && currentView > 0) dragDir = -1;
-        else return;
-        const activeIdx = dragDir === 1 ? currentView : currentView - 1;
-        sheets[activeIdx].classList.remove('animating');
-        syncZIndexes(activeIdx);
+      if (!isDragging) {
+        if (Math.hypot(dx, dy) <= 12) return;
+        if (Math.abs(dy) > Math.abs(dx) * 1.2) {
+          isPointerDown = false;
+          return;
+        }
+        isDragging = true;
+        if (dx < 0 && current < maxPage) {
+          dragDir = 1;
+          dragSheetIdx = current;
+        } else if (dx > 0 && current > 0) {
+          dragDir = -1;
+          dragSheetIdx = current - 1;
+        } else {
+          isDragging = false;
+          return;
+        }
       }
 
-      if (dragDir === 0) return;
-
+      const w = bookWrapper.clientWidth || 340;
       if (dragDir === 1) {
-        dragProgress = Math.max(0, Math.min(1, -dx / dragWidth));
-        const sheet = sheets[currentView];
-        sheet.style.transform = `translate3d(0, 0, 2px) rotateY(${-dragProgress * 180}deg)`;
-        // Fold down leaving popup & raise incoming popup proportionally
-        if (currentView >= 1) popups[currentView - 1].style.setProperty('--pop', (1 - dragProgress).toFixed(3));
-        if (currentView <= 2) popups[currentView].style.setProperty('--pop', dragProgress.toFixed(3));
-      } else {
-        dragProgress = Math.max(0, Math.min(1, dx / dragWidth));
-        const sheet = sheets[currentView - 1];
-        sheet.style.transform = `translate3d(0, 0, 2px) rotateY(${(-180 + dragProgress * 180)}deg)`;
-        popups[currentView - 1].style.setProperty('--pop', (1 - dragProgress).toFixed(3));
-        if (currentView - 2 >= 0) popups[currentView - 2].style.setProperty('--pop', dragProgress.toFixed(3));
+        const progress = Math.max(0, Math.min(1, -dx / (w * 0.85)));
+        sheetAngles[dragSheetIdx] = -180 * progress;
+      } else if (dragDir === -1) {
+        const progress = Math.max(0, Math.min(1, dx / (w * 0.85)));
+        sheetAngles[dragSheetIdx] = -180 + 180 * progress;
       }
+      applyTransforms(dragSheetIdx);
     });
 
-    function finishDrag(e) {
-      if (!isDragging) return;
-      isDragging = false;
-      const dt = Math.max(16, performance.now() - startTime);
-      const velocity = dragProgress / (dt / 1000); // progress per second
+    function finishPointer(e) {
+      if (!isPointerDown) return;
+      isPointerDown = false;
 
-      if (dragDir === 0) {
-        // Simple tap on left/right side flips page
-        const rect = stage.getBoundingClientRect();
-        if (e && e.clientX > rect.left + rect.width * 0.55 && currentView < 3) goToView(currentView + 1);
-        else if (e && e.clientX < rect.left + rect.width * 0.45 && currentView > 0) goToView(currentView - 1);
+      if (!isDragging) {
+        // Pure Tap (<= 12px)
+        if (e.target.closest('input, button, select')) return;
+        const rect = bookWrapper.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / rect.width;
+        if (relX > 0.45) goToPage(current + 1);
+        else goToPage(current - 1);
         return;
       }
 
-      if (dragProgress > 0.25 || velocity > 0.9) {
-        goToView(currentView + dragDir);
-      } else {
-        applyState(true);
+      // Snap dragged sheet based on midpoint (-90deg)
+      const angle = sheetAngles[dragSheetIdx];
+      if (dragDir === 1) {
+        if (angle < -50) {
+          current = dragSheetIdx + 1;
+          startMusicOnce();
+          updateNavUI();
+          animateSheet(dragSheetIdx, -180, 380);
+        } else {
+          animateSheet(dragSheetIdx, 0, 320);
+        }
+      } else if (dragDir === -1) {
+        if (angle > -130) {
+          current = dragSheetIdx;
+          updateNavUI();
+          animateSheet(dragSheetIdx, 0, 380);
+        } else {
+          animateSheet(dragSheetIdx, -180, 320);
+        }
       }
-      dragDir = 0;
     }
 
-    window.addEventListener('pointerup', finishDrag);
-    window.addEventListener('pointercancel', finishDrag);
+    window.addEventListener('pointerup', finishPointer);
+    window.addEventListener('pointercancel', finishPointer);
 
-    prevBtn.addEventListener('click', () => goToView(currentView - 1));
-    nextBtn.addEventListener('click', () => goToView(currentView + 1));
-    dots.forEach((d) => d.addEventListener('click', () => goToView(Number(d.dataset.target))));
+    // Button & Keyboard Navigation
+    prevBtn.addEventListener('click', () => goToPage(current - 1));
+    nextBtn.addEventListener('click', () => goToPage(current + 1));
+    openBtn.addEventListener('click', () => goToPage(1));
+    homeBtn.addEventListener('click', () => goToPage(0));
+    dots.forEach((d) => d.addEventListener('click', () => goToPage(Number(d.dataset.target))));
 
     window.addEventListener('keydown', (e) => {
-      if (document.activeElement.tagName === 'INPUT') return;
-      if (e.key === 'ArrowRight') goToView(currentView + 1);
-      if (e.key === 'ArrowLeft') goToView(currentView - 1);
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight') goToPage(current + 1);
+      if (e.key === 'ArrowLeft') goToPage(current - 1);
     });
 
-    applyState(false);
+    applyTransforms();
+    updateNavUI();
 
     /* =========================================================
-       4. LIVE PERSONALIZATION & COPY BUTTON
+       3. LIVE PERSONALIZATION & COPY TO CLIPBOARD
     ========================================================= */
     const inputRecipient = document.getElementById('inputRecipient');
     const inputSender = document.getElementById('inputSender');
+    const copyBtn = document.getElementById('copyBtn');
     const toast = document.getElementById('toast');
 
     function syncNames() {
       const rec = inputRecipient.value.trim() || 'Sahabat Tercinta';
       const snd = inputSender.value.trim() || 'Keluarga Kami';
-      document.querySelectorAll('.recipient-display').forEach(el => el.textContent = rec);
-      document.querySelectorAll('.sender-display').forEach(el => el.textContent = snd);
+      document.querySelectorAll('.recipient-display').forEach((el) => { el.textContent = rec; });
+      document.querySelectorAll('.sender-display').forEach((el) => { el.textContent = snd; });
     }
+
     inputRecipient.addEventListener('input', syncNames);
     inputSender.addEventListener('input', syncNames);
 
-    document.getElementById('copyBtn').addEventListener('click', () => {
+    copyBtn.addEventListener('click', () => {
       const rec = inputRecipient.value.trim() || 'Sahabat Tercinta';
       const snd = inputSender.value.trim() || 'Keluarga Kami';
-      const text = `Selamat Malam Natal 2026 untuk ${rec}!\nSemoga damai, kesehatan, dan sukacita Natal selalu menyertai langkahmu menuju Tahun Baru 2027.\n\nSalam hangat dari ${snd}.`;
+      const text = `Selamat Malam Natal 2026 untuk ${rec}!\nSemoga bintang Malam Natal membawa harapan baru, kesehatan, dan kebahagiaan untukmu di tahun yang akan datang.\n\nSalam hangat dari ${snd}.`;
       const ta = document.createElement('textarea');
       ta.value = text;
       document.body.appendChild(ta);
@@ -1218,27 +1173,30 @@
       try {
         document.execCommand('copy');
         toast.classList.add('show');
-        setTimeout(() => toast.classList.remove('show'), 2300);
+        setTimeout(() => toast.classList.remove('show'), 2200);
       } finally {
         document.body.removeChild(ta);
       }
     });
 
     /* =========================================================
-       5. POLYPHONIC CHRISTMAS CELESTA SYNTH (WEB AUDIO API)
+       4. WEB AUDIO API POLYPHONIC CELESTA MUSIC BOX
     ========================================================= */
-    const musicPlayBtn = document.getElementById('musicPlayBtn');
+    const musicBtn = document.getElementById('musicBtn');
     const playIcon = document.getElementById('playIcon');
     const pauseIcon = document.getElementById('pauseIcon');
     const songSelect = document.getElementById('songSelect');
-    const volumeSlider = document.getElementById('volumeSlider');
 
-    let audioCtx = null, masterGain = null, isPlaying = false, timerId = null, step = 0;
+    let audioCtx = null;
+    let masterGain = null;
+    let isPlaying = false;
+    let timerId = null;
+    let noteIndex = 0;
 
     const N = {
-      C3:130.81, D3:146.83, E3:164.81, F3:174.61, G3:196.00, A3:220.00, B3:246.94,
-      C4:261.63, D4:293.66, E4:329.63, F4:349.23, G4:392.00, A4:440.00, B4:493.88,
-      C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99
+      C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
+      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+      C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99
     };
 
     const SONGS = {
@@ -1293,39 +1251,39 @@
         const AC = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AC();
         masterGain = audioCtx.createGain();
-        masterGain.gain.value = Number(volumeSlider.value) * 0.42;
+        masterGain.gain.value = 0.28;
         masterGain.connect(audioCtx.destination);
       }
       if (audioCtx.state === 'suspended') audioCtx.resume();
     }
 
-    function playCelesta(freq, dur, isChord = false) {
+    function playTone(freq, dur, isChord) {
       if (!freq || !audioCtx) return;
       const osc = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
+      const gain = audioCtx.createGain();
       osc.type = isChord ? 'triangle' : 'sine';
       osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(isChord ? 0.08 : 0.22, audioCtx.currentTime + 0.03);
-      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur + (isChord ? 1.1 : 0.8));
-      osc.connect(g);
-      g.connect(masterGain);
+      gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(isChord ? 0.07 : 0.18, audioCtx.currentTime + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur + (isChord ? 1.0 : 0.7));
+      osc.connect(gain);
+      gain.connect(masterGain);
       osc.start();
-      osc.stop(audioCtx.currentTime + dur + 1.2);
+      osc.stop(audioCtx.currentTime + dur + 1.1);
     }
 
-    function schedule() {
+    function scheduleNote() {
       if (!isPlaying) return;
       const song = SONGS[songSelect.value] || SONGS.silent;
-      const [freq, beats, chord] = song.notes[step];
+      const [freq, beats, chord] = song.notes[noteIndex];
       const dur = beats * song.tempo;
-      if (freq > 0) playCelesta(freq, dur, false);
-      if (chord) chord.forEach(c => playCelesta(c, dur * 1.5, true));
-      step = (step + 1) % song.notes.length;
-      timerId = setTimeout(schedule, dur * 1000);
+      if (freq > 0) playTone(freq, dur, false);
+      if (chord) chord.forEach((c) => playTone(c, dur * 1.4, true));
+      noteIndex = (noteIndex + 1) % song.notes.length;
+      timerId = setTimeout(scheduleNote, dur * 1000);
     }
 
-    function updatePlayUI(playing) {
+    function updateMusicUI(playing) {
       playIcon.style.display = playing ? 'none' : 'block';
       pauseIcon.style.display = playing ? 'block' : 'none';
     }
@@ -1334,31 +1292,27 @@
       if (isPlaying) return;
       initAudio();
       isPlaying = true;
-      updatePlayUI(true);
-      schedule();
+      updateMusicUI(true);
+      scheduleNote();
     }
 
-    musicPlayBtn.addEventListener('click', () => {
+    musicBtn.addEventListener('click', () => {
       initAudio();
       if (isPlaying) {
         isPlaying = false;
         clearTimeout(timerId);
-        updatePlayUI(false);
+        updateMusicUI(false);
       } else {
         isPlaying = true;
-        updatePlayUI(true);
-        schedule();
+        updateMusicUI(true);
+        scheduleNote();
       }
     });
 
     songSelect.addEventListener('change', () => {
       clearTimeout(timerId);
-      step = 0;
-      if (isPlaying) schedule();
-    });
-
-    volumeSlider.addEventListener('input', () => {
-      if (masterGain) masterGain.gain.value = Number(volumeSlider.value) * 0.42;
+      noteIndex = 0;
+      if (isPlaying) scheduleNote();
     });
   </script>
 </body>
