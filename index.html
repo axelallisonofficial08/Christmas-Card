@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
 
@@ -123,7 +123,7 @@
               </svg>
               <p class="left-quote">“May the light of Christmas shine upon every step and warm every heart.”</p>
               <div class="left-divider"></div>
-              <p class="left-note ui-font">Page 1 of 3 &mdash; Turn slowly to read this warm Christmas message.</p>
+              <p class="left-note ui-font">Page 1 of 4 &mdash; Turn slowly to read this warm Christmas message.</p>
             </div>
           </div>
         </div>
@@ -219,7 +219,7 @@
               </svg>
               <p class="left-quote">“On this quiet night, every small prayer grows into a bright hope.”</p>
               <div class="left-divider"></div>
-              <p class="left-note ui-font">Page 2 of 3 &mdash; Wishing you good health and happiness in the year ahead.</p>
+              <p class="left-note ui-font">Page 2 of 4 &mdash; Wishing you good health and happiness in the year ahead.</p>
             </div>
           </div>
         </div>
@@ -298,7 +298,67 @@
             </div>
           </div>
 
-          <!-- Left page facing Page 4 -->
+          <!-- Left page facing Page 4 (Family Moments) -->
+          <div class="sheet-face sheet-back">
+            <div class="left-page-frame">
+              <div class="left-kicker ui-font">Cherished Memories</div>
+              <svg class="left-ornament" viewBox="0 0 120 96" fill="none" aria-hidden="true">
+                <rect x="20" y="16" width="80" height="62" rx="6" fill="#faf6ed" stroke="#e8c468" stroke-width="2"/>
+                <rect x="28" y="24" width="64" height="38" rx="3" fill="#1b5944" fill-opacity="0.18"/>
+                <circle cx="48" cy="40" r="6" fill="#e8c468"/>
+                <path d="M28 60 L48 44 L64 56 L76 46 L92 62 Z" fill="#1e634c" fill-opacity="0.72"/>
+                <circle cx="60" cy="14" r="3.5" fill="#d93848"/>
+              </svg>
+              <p class="left-quote">“Together is the warmest place to be on Christmas Eve.”</p>
+              <div class="left-divider"></div>
+              <p class="left-note ui-font">Page 3 of 4 &mdash; Tap either photo to view it full screen.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SHEET 3: PAGE 4 — FAMILY CHRISTMAS MOMENTS -->
+        <div class="sheet" data-sheet="3">
+          <div class="sheet-face sheet-front">
+            <div class="page-cream">
+              <div class="photo-page">
+                <div class="photo-header">
+                  <span class="page-step ui-font">Part 03</span>
+                  <h2 class="page-heading">Christmas Moments</h2>
+                </div>
+
+                <div class="photo-grid">
+                  <button
+                    class="polaroid polaroid-left"
+                    type="button"
+                    data-caption="By the Christmas Tree • 2026"
+                    aria-label="View photo: By the Christmas Tree"
+                  >
+                    <span class="polaroid-tape" aria-hidden="true"></span>
+                    <img src="images/family-tree.jpg" alt="Family smiling in front of the Christmas tree" loading="lazy" />
+                    <span class="polaroid-caption">By the Tree</span>
+                  </button>
+
+                  <button
+                    class="polaroid polaroid-right"
+                    type="button"
+                    data-caption="The King Has Come • Christmas Celebration 2026"
+                    aria-label="View photo: Christmas Celebration 2026"
+                  >
+                    <span class="polaroid-tape" aria-hidden="true"></span>
+                    <img src="images/family-celebration.jpg" alt="Family at Christmas Celebration 2026 backdrop" loading="lazy" />
+                    <span class="polaroid-caption">The King Has Come</span>
+                  </button>
+                </div>
+
+                <p class="page-message">
+                  Grateful for every laugh, every prayer, and every precious moment shared together this season.
+                </p>
+                <span class="photo-hint ui-font">Tap a photo to zoom</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Left page facing Page 5 (Warmest Wishes) -->
           <div class="sheet-face sheet-back">
             <div class="left-page-frame">
               <div class="left-kicker ui-font">Warm Wishes</div>
@@ -318,8 +378,8 @@
           </div>
         </div>
 
-        <!-- SHEET 3: PAGE 4 — ISAIAH 9:6 (KJV) & SIGNATURE -->
-        <div class="sheet" data-sheet="3">
+        <!-- SHEET 4: PAGE 5 — ISAIAH 9:6 (KJV) & SIGNATURE -->
+        <div class="sheet" data-sheet="4">
           <div class="sheet-face sheet-front">
             <div class="page-cream">
               <div class="art-area compact">
@@ -386,12 +446,20 @@
         <button class="dot active" data-target="0" type="button" aria-label="Page 1: Cover"></button>
         <button class="dot" data-target="1" type="button" aria-label="Page 2: A Peaceful Night"></button>
         <button class="dot" data-target="2" type="button" aria-label="Page 3: Hope &amp; Joy"></button>
-        <button class="dot" data-target="3" type="button" aria-label="Page 4: Warmest Wishes"></button>
+        <button class="dot" data-target="3" type="button" aria-label="Page 4: Christmas Moments"></button>
+        <button class="dot" data-target="4" type="button" aria-label="Page 5: Warmest Wishes"></button>
       </div>
       <button id="nextBtn" class="nav-btn nav-next" type="button">Next &rarr;</button>
     </nav>
   </div>
 
-  <script src="app.js?v=6"></script>
+  <!-- Full-Screen Photo Lightbox -->
+  <div id="photoLightbox" class="lightbox ui-font" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Family Photo Preview">
+    <button id="lightboxClose" class="lightbox-close" type="button" aria-label="Close photo">&times;</button>
+    <img id="lightboxImg" class="lightbox-img" src="" alt="" />
+    <p id="lightboxCaption" class="lightbox-caption"></p>
+  </div>
+
+  <script src="app.js?v=7"></script>
 </body>
 </html>

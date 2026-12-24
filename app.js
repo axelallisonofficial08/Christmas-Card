@@ -179,7 +179,7 @@
   let startY = 0;
 
   bookWrapper.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('input, button, select')) return;
+    if (e.target.closest('input, button, select, .polaroid')) return;
     if (animId) {
       stopAnimationAndSettle();
       applyTransforms();
@@ -232,7 +232,7 @@
     isPointerDown = false;
 
     if (!isDragging || dragSheetIdx < 0) {
-      if (e.target.closest('input, button, select')) return;
+      if (e.target.closest('input, button, select, .polaroid')) return;
       const rect = bookWrapper.getBoundingClientRect();
       const relX = (e.clientX - rect.left) / rect.width;
       if (relX > 0.45) goToPage(current + 1);
@@ -275,6 +275,10 @@
   dots.forEach((d) => d.addEventListener('click', () => goToPage(Number(d.dataset.target))));
 
   window.addEventListener('keydown', (e) => {
+    if (lightbox && lightbox.classList.contains('is-open')) {
+      if (e.key === 'Escape') closeLightbox();
+      return;
+    }
     if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
     if (e.key === 'ArrowRight') goToPage(current + 1);
     if (e.key === 'ArrowLeft') goToPage(current - 1);
@@ -283,6 +287,45 @@
   settleAngles(current);
   applyTransforms();
   updateNavUI();
+
+  /* =========================================================
+     2b. PHOTO LIGHTBOX (TAP TO ZOOM)
+  ========================================================= */
+  const lightbox = document.getElementById('photoLightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  const lightboxCaption = document.getElementById('lightboxCaption');
+  const lightboxClose = document.getElementById('lightboxClose');
+  const polaroids = Array.from(document.querySelectorAll('.polaroid'));
+
+  function openLightbox(src, alt, caption) {
+    if (!lightbox) return;
+    lightboxImg.src = src;
+    lightboxImg.alt = alt || caption || 'Family photo';
+    lightboxCaption.textContent = caption || '';
+    lightbox.classList.add('is-open');
+    lightbox.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeLightbox() {
+    if (!lightbox) return;
+    lightbox.classList.remove('is-open');
+    lightbox.setAttribute('aria-hidden', 'true');
+  }
+
+  polaroids.forEach((card) => {
+    card.addEventListener('click', () => {
+      const img = card.querySelector('img');
+      if (!img) return;
+      openLightbox(img.src, img.alt, card.dataset.caption || '');
+    });
+  });
+
+  if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
+  if (lightbox) {
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+  }
 
   /* =========================================================
      3. WEB AUDIO API POLYPHONIC CELESTA MUSIC BOX

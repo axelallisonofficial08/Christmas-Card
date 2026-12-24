@@ -1084,6 +1084,169 @@ body {
   transform: translate(-50%, 0);
 }
 
+/* =========================================
+   PHOTO PAGE: FAMILY POLAROID MEMORIES
+========================================= */
+.photo-page {
+  width: 100%;
+  height: 100%;
+  padding: 26px 18px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  gap: 12px;
+  background: linear-gradient(180deg, var(--cream) 0%, var(--cream-warm) 100%);
+}
+
+.photo-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.photo-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 4px 2px;
+}
+
+.polaroid {
+  position: relative;
+  border: 1px solid rgba(184, 138, 46, 0.28);
+  border-radius: 6px;
+  padding: 7px 7px 10px;
+  background: #ffffff;
+  box-shadow: 0 10px 22px rgba(59, 40, 29, 0.16);
+  cursor: zoom-in;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease;
+}
+
+.polaroid-left {
+  transform: rotate(-1.8deg);
+}
+
+.polaroid-right {
+  transform: rotate(1.8deg);
+}
+
+.polaroid:hover {
+  transform: rotate(0deg) translateY(-4px) scale(1.03);
+  box-shadow: 0 14px 28px rgba(59, 40, 29, 0.24);
+  z-index: 3;
+}
+
+.polaroid-tape {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 14px;
+  border-radius: 2px;
+  background: rgba(232, 196, 104, 0.58);
+  border: 1px solid rgba(184, 138, 46, 0.35);
+  pointer-events: none;
+}
+
+.polaroid img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: center 22%;
+  border-radius: 3px;
+  display: block;
+  pointer-events: none;
+}
+
+.polaroid-caption {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 11px;
+  font-style: italic;
+  color: var(--ink-muted);
+  line-height: 1.25;
+}
+
+.photo-hint {
+  font-size: 10.5px;
+  color: var(--gold-deep);
+  letter-spacing: 0.04em;
+  margin-top: -2px;
+}
+
+/* Full-Screen Photo Lightbox */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(5, 10, 18, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.lightbox.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.lightbox-close {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(232, 196, 104, 0.6);
+  background: rgba(10, 18, 30, 0.9);
+  color: var(--gold-soft);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox-img {
+  max-width: min(92vw, 680px);
+  max-height: 78vh;
+  border-radius: 12px;
+  border: 2px solid rgba(232, 196, 104, 0.68);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  object-fit: contain;
+  transform: scale(0.94);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lightbox.is-open .lightbox-img {
+  transform: scale(1);
+}
+
+.lightbox-caption {
+  margin: 0;
+  font-size: 14px;
+  font-style: italic;
+  color: var(--gold-soft);
+  text-align: center;
+}
+
 /* Reduced Motion Respect */
 @media (prefers-reduced-motion: reduce) {
   .ambient-stars,
